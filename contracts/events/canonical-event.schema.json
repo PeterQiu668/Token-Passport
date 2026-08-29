@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://token-passport.local/contracts/events/canonical-event.schema.json",
+  "title": "CanonicalEvent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "sequence", "type", "created_at"],
+  "properties": {
+    "request_id": {"type": "string"},
+    "sequence": {"type": "integer", "minimum": 0},
+    "type": {"enum": ["response.created", "content.delta", "tool_call.delta", "tool_call.completed", "usage.completed", "response.completed", "response.failed"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "visible": {"type": "boolean", "default": false},
+    "route_locked": {"type": "boolean", "default": false},
+    "text_delta": {"type": "string"},
+    "tool_call_id": {"type": "string"},
+    "tool_name": {"type": "string"},
+    "arguments_delta": {"type": "string"},
+    "usage": {"$ref": "#/$defs/usage"},
+    "error": {"$ref": "../errors/error.schema.json"}
+  },
+  "$defs": {
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_tokens", "output_tokens", "confidence"],
+      "properties": {
+        "input_tokens": {"type": "integer", "minimum": 0},
+        "output_tokens": {"type": "integer", "minimum": 0},
+        "cache_read_tokens": {"type": "integer", "minimum": 0},
+        "confidence": {"enum": ["measured", "provider_reported", "estimated", "unknown"]}
+      }
+    }
+  }
+}

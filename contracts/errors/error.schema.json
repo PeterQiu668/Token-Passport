@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://token-passport.local/contracts/errors/error.schema.json",
+  "title": "PassportError",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["code", "message", "request_id", "retryable"],
+  "properties": {
+    "code": {"enum": ["AUTHENTICATION_FAILED", "AUTHORIZATION_DENIED", "INVALID_REQUEST", "UNSUPPORTED_FEATURE", "MODEL_ALIAS_NOT_FOUND", "FREE_CAPACITY_UNAVAILABLE", "QUOTA_RESERVATION_FAILED", "PROVIDER_AUTH_FAILED", "PROVIDER_RATE_LIMITED", "PROVIDER_UNAVAILABLE", "DEADLINE_EXCEEDED", "STREAM_INTERRUPTED", "INTERNAL_ERROR"]},
+    "message": {"type": "string", "maxLength": 1024},
+    "request_id": {"type": "string"},
+    "retryable": {"type": "boolean"},
+    "retry_after_ms": {"type": "integer", "minimum": 0},
+    "details": {"type": "object"}
+  }
+}

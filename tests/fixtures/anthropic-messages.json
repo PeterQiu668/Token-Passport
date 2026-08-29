@@ -1,0 +1,54 @@
+{
+  "ac": ["AC-032", "AC-033", "AC-034", "AC-035"],
+  "protocol": "anthropic_messages",
+  "request": {
+    "model": "smart-auto",
+    "system": "Use tools when needed.",
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {"type": "text", "text": "Inspect this image."},
+          {
+            "type": "image",
+            "source": {
+              "type": "base64",
+              "media_type": "image/png",
+              "data": "AA=="
+            }
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {"type": "tool_use", "id": "tool_image_1", "name": "inspect_image", "input": {"mode": "summary"}}
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {"type": "tool_result", "tool_use_id": "tool_image_1", "content": {"objects": 3}}
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "name": "inspect_image",
+        "description": "Inspect image contents.",
+        "input_schema": {
+          "type": "object",
+          "properties": {"mode": {"type": "string"}},
+          "required": ["mode"],
+          "additionalProperties": false
+        }
+      }
+    ],
+    "max_tokens": 256,
+    "stream": true
+  },
+  "expected": {
+    "block_types": ["text", "text", "image", "tool_call", "tool_result"],
+    "tool_name": "inspect_image"
+  }
+}

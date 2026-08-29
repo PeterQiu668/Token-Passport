@@ -1,0 +1,76 @@
+﻿{
+    "schema_version":  "release0-restart-v1",
+    "started_at":  "2026-08-27T23:50:54.3741243Z",
+    "docker_project":  "token-passport",
+    "services":  [
+                     "postgres",
+                     "redis",
+                     "mock-provider",
+                     "control-api",
+                     "policy",
+                     "transport-adapter",
+                     "gateway"
+                 ],
+    "container_ids":  {
+                          "control-api":  "bf9970d755fd",
+                          "gateway":  "32204d151340",
+                          "postgres":  "4e041a78e9b3",
+                          "policy":  "ee0b13c8ef0b",
+                          "transport-adapter":  "5d03e65c2171",
+                          "mock-provider":  "e9eaafd72f59",
+                          "redis":  "1b9c8ab5965f"
+                      },
+    "pre_restart_request_id":  "req_8003abd12e8f9d74ba94b230fec36f89",
+    "checks":  [
+                   {
+                       "name":  "container discovery",
+                       "passed":  true,
+                       "detail":  "Found all 7 required services"
+                   },
+                   {
+                       "name":  "temporary Relay Key",
+                       "passed":  true,
+                       "detail":  "Created a one-time test key without writing its secret to the report"
+                   },
+                   {
+                       "name":  "pre-restart receipt",
+                       "passed":  true,
+                       "detail":  "receipt=succeeded, cost=0"
+                   },
+                   {
+                       "name":  "container restart command",
+                       "passed":  true,
+                       "detail":  "Restarted 7 containers"
+                   },
+                   {
+                       "name":  "control-api HTTP health",
+                       "passed":  true,
+                       "detail":  "http://127.0.0.1:18081/healthz returned status=ok"
+                   },
+                   {
+                       "name":  "gateway HTTP health",
+                       "passed":  true,
+                       "detail":  "http://127.0.0.1:18080/healthz returned status=ok"
+                   },
+                   {
+                       "name":  "Relay Key survives restart",
+                       "passed":  true,
+                       "detail":  "Original Relay Key authenticated after restart; models=4"
+                   },
+                   {
+                       "name":  "receipt survives restart",
+                       "passed":  true,
+                       "detail":  "request_id=req_8003abd12e8f9d74ba94b230fec36f89, status=succeeded, cost=0"
+                   },
+                   {
+                       "name":  "post-restart dispatch",
+                       "passed":  true,
+                       "detail":  "Original Relay Key dispatched request req_4f817e9b48e40e87d3700c902e8c032b"
+                   }
+               ],
+    "violations":  [
+
+                   ],
+    "passed":  true,
+    "finished_at":  "2026-08-27T23:52:07.6609286Z"
+}

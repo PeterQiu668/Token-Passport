@@ -1,0 +1,34 @@
+name: Release 0 Verification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.0'
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate contracts
+        run: node scripts/validate-contracts.mjs
+      - name: Scan for provider credentials
+        run: node scripts/secret-scan.mjs
+      - name: Validate provider registry
+        run: node scripts/registry/validate-registry.mjs && node scripts/registry/test-registry.mjs
+      - name: Go tests
+        run: go test ./...
+      - name: Web tests and build
+        working-directory: apps/web
+        run: npm test && npm run build
+      - name: Compose configuration
+        run: docker compose -f compose.yaml -f infra/compose.hardened.yaml config --quiet

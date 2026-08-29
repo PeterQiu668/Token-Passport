@@ -1,0 +1,15 @@
+{
+  "name": "@token-passport/web",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/server.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "test": "node scripts/auth.test.mjs && node scripts/smoke.mjs && node scripts/admin-bridge-smoke.mjs && node scripts/layout-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

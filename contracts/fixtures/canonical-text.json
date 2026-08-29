@@ -1,0 +1,10 @@
+{
+  "request_id": "req_fixture_text_001",
+  "tenant_id": "tenant_fixture",
+  "user_id": "user_fixture",
+  "ingress_protocol": "openai_responses",
+  "model_alias": "smart-auto",
+  "blocks": [{"role": "user", "type": "text", "text": "fixture text"}],
+  "stream": false,
+  "policy": {"free_only": true, "max_cost_microunits": 0, "compatibility_mode": "strict", "deadline_ms": 30000, "max_attempts": 3, "training_allowed": false}
+}

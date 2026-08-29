@@ -1,0 +1,149 @@
+package gateway
+
+import (
+	"bytes"
+	"encoding/json"
+	"os"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/workbuddy/token-passport/pkg/canonical"
+)
+
+type protocolFixture struct {
+	Protocol string          `json:"protocol"`
+	Request  json.RawMessage `json:"request"`
+	Expected struct {
+		BlockTypes     []string `json:"block_types"`
+		ToolName       string   `json:"tool_name"`
+		ResponseFormat string   `json:"response_format"`
+	} `json:"expected"`
+}
+
+func loadProtocolFixture(t *testing.T, name string) protocolFixture {
+	t.Helper()
+	data, err := os.ReadFile("../../../../tests/fixtures/" + name)
+	if err != nil {
+		t.Fatalf("read fixture %s: %v", name, err)
+	}
+	var fixture protocolFixture
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatalf("decode fixture %s: %v", name, err)
+	}
+	return fixture
+}
+
+func assertNormalizedFixture(t *testing.T, name string) canonical.Request {
+	t.Helper()
+	fixture := loadProtocolFixture(t, name)
+	request, err := normalizeRequest(
+		bytes.NewReader(fixture.Request),
+		canonical.IngressProtocol(fixture.Protocol),
+		Identity{TenantID: "tenant_contract", UserID: "user_contract"},
+		"req_contract_12345678",
+	)
+	if err != nil {
+		t.Fatalf("normalize %s: %v", name, err)
+	}
+	gotTypes := make([]string, 0, len(request.Blocks))
+	for _, block := range request.Blocks {
+		gotTypes = append(gotTypes, string(block.Type))
+	}
+	if !reflect.DeepEqual(gotTypes, fixture.Expected.BlockTypes) {
+		t.Fatalf("%s block order: got %v want %v", name, gotTypes, fixture.Expected.BlockTypes)
+	}
+	if fixture.Expected.ToolName != "" {
+		if len(request.Tools) != 1 || request.Tools[0].Name != fixture.Expected.ToolName {
+			t.Fatalf("%s tool schema was not preserved: %#v", name, request.Tools)
+		}
+	}
+	if fixture.Expected.ResponseFormat != "" {
+		if request.ResponseFormat == nil || request.ResponseFormat.Type != fixture.Expected.ResponseFormat || request.ResponseFormat.Schema == nil {
+			t.Fatalf("%s response format was not preserved: %#v", name, request.ResponseFormat)
+		}
+	}
+	return request
+}
+
+func TestAC030ResponsesNormalizeTextImageToolsAndJSONSchema(t *testing.T) {
+	request := assertNormalizedFixture(t, "openai-responses.json")
+	if request.IngressProtocol != canonical.ProtocolOpenAIResponses || !request.Stream {
+		t.Fatalf("unexpected Responses contract: %#v", request)
+	}
+}
+
+func TestAC031ChatNormalizeTextImageToolsAndJSONSchema(t *testing.T) {
+	request := assertNormalizedFixture(t, "openai-chat.json")
+	if request.IngressProtocol != canonical.ProtocolOpenAIChat || !request.Stream {
+		t.Fatalf("unexpected Chat contract: %#v", request)
+	}
+}
+
+func TestAC032AnthropicNormalizeTextImageAndTools(t *testing.T) {
+	request := assertNormalizedFixture(t, "anthropic-messages.json")
+	if request.IngressProtocol != canonical.ProtocolAnthropic || !request.Stream {
+		t.Fatalf("unexpected Messages contract: %#v", request)
+	}
+}
+
+func TestAC035CanonicalStateMachineRejectsDeltaBeforeCreated(t *testing.T) {
+	validator := eventValidator{requestID: "req_contract_sse_001", lastSequence: -1}
+	err := validator.validate(canonical.Event{
+		RequestID: "req_contract_sse_001",
+		Sequence:  0,
+		Type:      "content.delta",
+		CreatedAt: time.Now().UTC(),
+		TextDelta: "must not be accepted first",
+	})
+	if err == nil {
+		t.Fatal("content.delta before response.created must be rejected")
+	}
+}
+
+func TestAC035AnthropicToolStreamHasStartDeltaStopOrder(t *testing.T) {
+	request := canonical.Request{
+		RequestID:       "req_contract_sse_001",
+		IngressProtocol: canonical.ProtocolAnthropic,
+		ModelAlias:      "smart-auto",
+	}
+	renderer := newStreamRenderer(request)
+	events := []canonical.Event{
+		{RequestID: request.RequestID, Sequence: 0, Type: "response.created", CreatedAt: time.Now().UTC()},
+		{RequestID: request.RequestID, Sequence: 1, Type: "tool_call.delta", CreatedAt: time.Now().UTC(), ToolCallID: "call_1", ToolName: "lookup", ArgumentsDelta: "{\"q\":\"x\"}"},
+		{RequestID: request.RequestID, Sequence: 2, Type: "tool_call.completed", CreatedAt: time.Now().UTC(), ToolCallID: "call_1", ToolName: "lookup"},
+		{RequestID: request.RequestID, Sequence: 3, Type: "response.completed", CreatedAt: time.Now().UTC()},
+	}
+	var wire strings.Builder
+	for _, event := range events {
+		frames, _, err := renderer.render(event)
+		if err != nil {
+			t.Fatalf("render event %s: %v", event.Type, err)
+		}
+		wire.WriteString(strings.Join(frames, ""))
+	}
+	got := wire.String()
+	required := []string{"event: message_start", "event: content_block_start", "event: content_block_delta", "event: content_block_stop", "event: message_delta", "event: message_stop"}
+	last := -1
+	for _, marker := range required {
+		position := strings.Index(got, marker)
+		if position < 0 || position <= last {
+			t.Fatalf("Anthropic SSE order missing %q after byte %d:\n%s", marker, last, got)
+		}
+		last = position
+	}
+}
+
+func TestAC036UnknownIngressFieldIsRejected(t *testing.T) {
+	body := `{"model":"smart-auto","input":"hello","unknown_extension":true}`
+	_, err := normalizeRequest(
+		strings.NewReader(body),
+		canonical.ProtocolOpenAIResponses,
+		Identity{TenantID: "tenant_contract", UserID: "user_contract"},
+		"req_contract_12345678",
+	)
+	if err == nil {
+		t.Fatal("unknown ingress fields must be rejected in strict mode")
+	}
+}

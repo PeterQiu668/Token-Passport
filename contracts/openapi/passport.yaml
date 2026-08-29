@@ -1,0 +1,83 @@
+openapi: 3.1.0
+info:
+  title: Token Passport Release 0 API
+  version: 0.1.0
+  description: Private personal or small-team BYOK relay. Release 0 is free-only.
+servers:
+  - url: http://localhost:8080
+security:
+  - bearerAuth: []
+paths:
+  /healthz:
+    get:
+      security: []
+      responses:
+        '200': {description: Healthy}
+  /v1/models:
+    get:
+      responses:
+        '200': {description: Stable aliases visible to the authenticated owner}
+  /v1/responses:
+    post:
+      operationId: createResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: OpenAI-compatible response or event stream}
+        '400': {$ref: '#/components/responses/Error'}
+  /v1/chat/completions:
+    post:
+      operationId: createChatCompletion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: OpenAI-compatible chat completion or event stream}
+        '400': {$ref: '#/components/responses/Error'}
+  /v1/messages:
+    post:
+      operationId: createMessage
+      parameters:
+        - in: header
+          name: anthropic-version
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200': {description: Anthropic-compatible message or event stream}
+        '400': {$ref: '#/components/responses/Error'}
+  /api/receipts/{request_id}:
+    get:
+      operationId: getReceipt
+      parameters:
+        - in: path
+          name: request_id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Owner-scoped receipt}
+        '404': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  responses:
+    Error:
+      description: Token Passport error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: {$ref: '../errors/error.schema.json'}

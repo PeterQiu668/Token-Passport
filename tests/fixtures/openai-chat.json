@@ -1,0 +1,62 @@
+{
+  "ac": ["AC-031", "AC-033", "AC-034", "AC-036"],
+  "protocol": "openai_chat",
+  "request": {
+    "model": "smart-auto",
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {"type": "text", "text": "Describe the image and call the tool."},
+          {"type": "image_url", "image_url": {"url": "https://example.com/chart.png"}}
+        ]
+      },
+      {
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "id": "call_chart_1",
+            "type": "function",
+            "function": {"name": "read_chart", "arguments": "{\"series\":\"revenue\"}"}
+          }
+        ]
+      },
+      {"role": "tool", "tool_call_id": "call_chart_1", "content": "{\"value\":42}"}
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read_chart",
+          "description": "Read a named chart series.",
+          "parameters": {
+            "type": "object",
+            "properties": {"series": {"type": "string"}},
+            "required": ["series"],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "chart_answer",
+        "schema": {
+          "type": "object",
+          "properties": {"answer": {"type": "string"}},
+          "required": ["answer"],
+          "additionalProperties": false
+        },
+        "strict": true
+      }
+    },
+    "stream": true,
+    "max_completion_tokens": 256
+  },
+  "expected": {
+    "block_types": ["text", "image", "tool_call", "tool_result"],
+    "tool_name": "read_chart",
+    "response_format": "json_schema"
+  }
+}

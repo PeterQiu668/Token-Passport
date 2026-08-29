@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://token-passport.local/contracts/canonical-ir/request.schema.json",
+  "title": "CanonicalRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "tenant_id", "user_id", "ingress_protocol", "model_alias", "blocks", "stream", "policy"],
+  "properties": {
+    "request_id": {"type": "string", "minLength": 8, "maxLength": 128},
+    "tenant_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "user_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "ingress_protocol": {"enum": ["openai_responses", "openai_chat", "anthropic_messages"]},
+    "model_alias": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"},
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/block"}
+    },
+    "tools": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/tool"},
+      "default": []
+    },
+    "response_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["text", "json_object", "json_schema"]},
+        "name": {"type": "string"},
+        "schema": {"type": "object"},
+        "strict": {"type": "boolean", "default": true}
+      },
+      "required": ["type"]
+    },
+    "stream": {"type": "boolean"},
+    "temperature": {"type": "number", "minimum": 0, "maximum": 2},
+    "max_output_tokens": {"type": "integer", "minimum": 1, "maximum": 1048576},
+    "metadata": {"type": "object", "additionalProperties": {"type": "string"}},
+    "policy": {"$ref": "#/$defs/policy"}
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "type"],
+      "properties": {
+        "role": {"enum": ["system", "developer", "user", "assistant", "tool"]},
+        "type": {"enum": ["text", "image", "audio", "file", "tool_call", "tool_result", "refusal", "reasoning_summary"]},
+        "text": {"type": "string"},
+        "media_type": {"type": "string"},
+        "url": {"type": "string", "format": "uri"},
+        "data_ref": {"type": "string"},
+        "tool_call_id": {"type": "string"},
+        "tool_name": {"type": "string"},
+        "arguments": {},
+        "content": {}
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "text"}}}, "then": {"required": ["text"]}},
+        {"if": {"properties": {"type": {"const": "tool_call"}}}, "then": {"required": ["tool_call_id", "tool_name", "arguments"]}},
+        {"if": {"properties": {"type": {"const": "tool_result"}}}, "then": {"required": ["tool_call_id", "content"]}}
+      ]
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "input_schema"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 128},
+        "description": {"type": "string", "maxLength": 4096},
+        "input_schema": {"type": "object"}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["free_only", "max_cost_microunits", "compatibility_mode", "deadline_ms", "max_attempts"],
+      "properties": {
+        "free_only": {"const": true},
+        "max_cost_microunits": {"const": 0},
+        "compatibility_mode": {"const": "strict"},
+        "deadline_ms": {"type": "integer", "minimum": 1000, "maximum": 120000},
+        "max_attempts": {"type": "integer", "minimum": 1, "maximum": 3},
+        "training_allowed": {"type": "boolean", "default": false},
+        "region_allowlist": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+      }
+    }
+  }
+}

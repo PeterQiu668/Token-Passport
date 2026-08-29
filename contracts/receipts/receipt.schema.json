@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://token-passport.local/contracts/receipts/receipt.schema.json",
+  "title": "RequestReceipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "tenant_id", "user_id", "status", "model_alias", "attempts", "cost_microunits", "created_at"],
+  "properties": {
+    "request_id": {"type": "string"},
+    "tenant_id": {"type": "string"},
+    "user_id": {"type": "string"},
+    "status": {"enum": ["succeeded", "failed", "blocked", "cancelled"]},
+    "model_alias": {"type": "string"},
+    "selected_provider": {"type": "string"},
+    "selected_model": {"type": "string"},
+    "route_reason": {"type": "string"},
+    "attempts": {"type": "array", "items": {"type": "object"}},
+    "usage": {"type": "object"},
+    "cost_microunits": {"const": 0},
+    "counterfactual_paid_cost": {"type": ["object", "null"]},
+    "cache": {"type": "object"},
+    "error_code": {"type": "string"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "completed_at": {"type": ["string", "null"], "format": "date-time"}
+  }
+}

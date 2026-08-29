@@ -1,0 +1,26 @@
+﻿{
+    "schema_version":  "release0-restart-v1",
+    "started_at":  "2026-08-27T15:20:29.9004515Z",
+    "docker_project":  "token-passport",
+    "services":  [
+                     "postgres",
+                     "redis",
+                     "mock-provider",
+                     "control-api",
+                     "policy",
+                     "transport-adapter",
+                     "gateway"
+                 ],
+    "container_ids":  {
+
+                      },
+    "pre_restart_request_id":  null,
+    "checks":  [
+
+               ],
+    "violations":  [
+                       "docker ps failed while discovering Release 0 containers."
+                   ],
+    "passed":  false,
+    "finished_at":  "2026-08-27T15:20:30.0755631Z"
+}

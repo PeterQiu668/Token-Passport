@@ -1,0 +1,109 @@
+openapi: 3.1.0
+info:
+  title: Token Passport Internal Release 0 API
+  version: 0.1.0
+  description: Internal-only contracts. These endpoints are never exposed at the edge.
+paths:
+  /internal/v1/authenticate:
+    post:
+      description: Resolve a Relay Key to an owner projection without returning its digest.
+      responses:
+        '200':
+          description: Authenticated identity
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Identity'}
+  /internal/v1/models:
+    get:
+      description: Return aliases eligible for the identity headers.
+      responses:
+        '200': {description: Owner-scoped model list}
+  /internal/v1/routes/select:
+    post:
+      description: Hard-filter, reserve and select exactly one candidate.
+      responses:
+        '200':
+          description: Selected route and one-time grant
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RouteDecision'}
+  /internal/v1/routes/candidates:
+    get:
+      description: Return owner-scoped, secret-free candidate snapshots to policy.
+      responses:
+        '200': {description: Candidate snapshots without provider credentials}
+  /internal/v1/routes/lock:
+    post:
+      description: Lock a route after the first visible stream event.
+      responses:
+        '204': {description: Locked or already locked}
+  /internal/v1/dispatch:
+    post:
+      description: Execute exactly one selected route. No routing or fallback is permitted.
+      responses:
+        '200': {description: Canonical JSON events or canonical SSE}
+  /internal/v1/credential-grants/consume:
+    post:
+      description: Atomically GETDEL a grant bound to request, connection and target host.
+      responses:
+        '200': {description: Credential returned only to the transport adapter}
+        '404': {description: Missing, expired, consumed or binding mismatch}
+  /internal/v1/reservations/{id}/dispatch:
+    post:
+      description: Mark a reservation as dispatched before provider I/O.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Reservation dispatched idempotently}
+  /internal/v1/reservations/{id}/settle:
+    post:
+      description: Settle actual usage and release the unused reservation.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Settled idempotently}
+  /internal/v1/reservations/{id}/release:
+    post:
+      description: Release a reservation after a failed or cancelled dispatch.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Released idempotently}
+  /internal/v1/receipts:
+    post:
+      description: Persist a redacted receipt for the authenticated owner.
+      responses:
+        '201': {description: Receipt stored idempotently}
+components:
+  schemas:
+    Identity:
+      type: object
+      additionalProperties: false
+      required: [tenant_id, user_id, role]
+      properties:
+        tenant_id: {type: string}
+        user_id: {type: string}
+        role: {enum: [owner, admin, member, auditor, platform_ops, security_admin]}
+    RouteDecision:
+      type: object
+      additionalProperties: false
+      required: [route_id, provider_id, connection_id, model, target_url, credential_grant, reservation_id, reservation_amount]
+      properties:
+        route_id: {type: string}
+        provider_id: {type: string}
+        connection_id: {type: string}
+        model: {type: string}
+        target_url: {type: string, format: uri}
+        credential_grant: {type: string, writeOnly: true}
+        reservation_id: {type: string}
+        reservation_amount: {type: integer, minimum: 1}
+        reason: {type: string}

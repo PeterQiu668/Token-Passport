@@ -1,0 +1,35 @@
+{
+  "ac": ["AC-034", "AC-035", "AC-036"],
+  "cases": [
+    {
+      "name": "unknown ingress field",
+      "layer": "gateway",
+      "expected_error": "INVALID_REQUEST",
+      "request": {"model": "smart-auto", "input": "hello", "unknown_extension": true}
+    },
+    {
+      "name": "json schema cannot be silently dropped",
+      "layer": "transport",
+      "expected": "map exactly or return UNSUPPORTED_FEATURE",
+      "canonical_feature": "response_format.json_schema"
+    },
+    {
+      "name": "image cannot be silently converted to text",
+      "layer": "transport",
+      "expected": "map as image or return UNSUPPORTED_FEATURE",
+      "canonical_feature": "block.image"
+    },
+    {
+      "name": "stream must begin with response.created",
+      "layer": "gateway-render",
+      "expected_error": "STREAM_INTERRUPTED",
+      "event_order": ["content.delta", "response.completed"]
+    },
+    {
+      "name": "events after terminal are forbidden",
+      "layer": "gateway-render",
+      "expected_error": "STREAM_INTERRUPTED",
+      "event_order": ["response.created", "response.completed", "usage.completed"]
+    }
+  ]
+}

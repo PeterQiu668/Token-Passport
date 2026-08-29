@@ -1,0 +1,137 @@
+{
+  "checks": [
+    {
+      "duration_ms": 4.19,
+      "name": "locked SDK versions",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 101.51,
+      "name": "create owner session",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 8.51,
+      "name": "create one-time Relay Key",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 994.81,
+      "name": "OpenAI models list",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 386.01,
+      "name": "OpenAI Responses non-stream",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 314.36,
+      "name": "OpenAI Responses stream",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 69.24,
+      "name": "OpenAI Chat Completions non-stream",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 49.92,
+      "name": "OpenAI Chat Completions stream",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 123.61,
+      "name": "Anthropic Messages non-stream",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 73.01,
+      "name": "Anthropic Messages stream",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 13.68,
+      "name": "receipt req_6361490406db165fc1d0294425c3bd86",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 2.32,
+      "name": "receipt req_3e7fff53549610992de06080f5bf4626",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 2.44,
+      "name": "receipt req_cf3dac7c9595dd7a47f81e5ed45022c8",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 2.56,
+      "name": "receipt req_0dc897855264ab6d6cb998d84be91375",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 2.84,
+      "name": "receipt req_f70c0182fec6de1376ebdf2604a73851",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 3.39,
+      "name": "receipt req_44cc25c84df520fb8e6df2454f0ee0bb",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 8.6,
+      "name": "OpenAI invalid-key error",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 7.96,
+      "name": "Anthropic invalid-key error",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 6.82,
+      "name": "revoke Relay Key",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 7.32,
+      "name": "revoked Relay Key rejected",
+      "status": "passed"
+    }
+  ],
+  "control_url": "http://127.0.0.1:18081",
+  "duration_ms": 2345.02,
+  "fatal_error": null,
+  "finished_at": "2026-08-27T18:37:16.861709+00:00",
+  "gateway_url": "http://127.0.0.1:18080",
+  "modes": [
+    "non-stream",
+    "stream"
+  ],
+  "protocols": [
+    "openai-responses",
+    "openai-chat-completions",
+    "anthropic-messages"
+  ],
+  "python": "3.12.9",
+  "relay_key_revoked": true,
+  "request_count": 6,
+  "request_ids": [
+    "req_6361490406db165fc1d0294425c3bd86",
+    "req_3e7fff53549610992de06080f5bf4626",
+    "req_cf3dac7c9595dd7a47f81e5ed45022c8",
+    "req_0dc897855264ab6d6cb998d84be91375",
+    "req_f70c0182fec6de1376ebdf2604a73851",
+    "req_44cc25c84df520fb8e6df2454f0ee0bb"
+  ],
+  "schema_version": 1,
+  "sdk_versions": {
+    "anthropic": "1.1.0",
+    "openai": "3.5.0"
+  },
+  "started_at": "2026-08-27T18:37:14.516685+00:00",
+  "status": "passed",
+  "suite": "official-sdk-smoke"
+}

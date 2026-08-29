@@ -1,0 +1,22 @@
+{
+  "schema_version": "release0-quota-race-v1",
+  "started_at": "2026-08-27T17:15:06.4352056Z",
+  "finished_at": "2026-08-27T17:15:07.508897Z",
+  "workers": 200,
+  "amount_per_request": 10,
+  "quota_limit": 1000,
+  "reservations_succeeded": 100,
+  "quota_blocked": 100,
+  "unexpected_failures": 0,
+  "settlements_succeeded": 100,
+  "final_remaining": 110,
+  "final_reserved": 110,
+  "passed": false,
+  "checks": {
+    "all_excess_blocked": true,
+    "all_success_settled": true,
+    "exact_success_count": true,
+    "ledger_consistent": false,
+    "no_unexpected_error": true
+  }
+}

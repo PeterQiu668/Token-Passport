@@ -1,0 +1,62 @@
+﻿{
+    "schema_version":  "release0-restart-v1",
+    "started_at":  "2026-08-27T15:20:45.0458379Z",
+    "docker_project":  "token-passport",
+    "services":  [
+                     "postgres",
+                     "redis",
+                     "mock-provider",
+                     "control-api",
+                     "policy",
+                     "transport-adapter",
+                     "gateway"
+                 ],
+    "container_ids":  {
+                          "control-api":  "f9a8877d04ae",
+                          "gateway":  "db0744d77371",
+                          "postgres":  "68a22dbda331",
+                          "policy":  "ee0b13c8ef0b",
+                          "transport-adapter":  "6d99dd1a3caf",
+                          "mock-provider":  "aef8a4a1b12a",
+                          "redis":  "1b9c8ab5965f"
+                      },
+    "pre_restart_request_id":  "req_29443ed2c18bd845f920c31122df1655",
+    "checks":  [
+                   {
+                       "name":  "container discovery",
+                       "passed":  true,
+                       "detail":  "Found all 7 required services"
+                   },
+                   {
+                       "name":  "temporary Relay Key",
+                       "passed":  true,
+                       "detail":  "Created a one-time test key without writing its secret to the report"
+                   },
+                   {
+                       "name":  "pre-restart receipt",
+                       "passed":  true,
+                       "detail":  "receipt=succeeded, cost=0"
+                   },
+                   {
+                       "name":  "container restart command",
+                       "passed":  true,
+                       "detail":  "Restarted 7 containers"
+                   },
+                   {
+                       "name":  "control-api HTTP health",
+                       "passed":  true,
+                       "detail":  "http://127.0.0.1:18081/healthz returned status=ok"
+                   },
+                   {
+                       "name":  "gateway HTTP health",
+                       "passed":  true,
+                       "detail":  "http://127.0.0.1:18080/healthz returned status=ok"
+                   }
+               ],
+    "violations":  [
+                       "远程服务器返回错误: (401) 未经授权。",
+                       "temporary Relay Key cleanup failed: 远程服务器返回错误: (404) 未找到。"
+                   ],
+    "passed":  false,
+    "finished_at":  "2026-08-27T15:20:50.8632076Z"
+}

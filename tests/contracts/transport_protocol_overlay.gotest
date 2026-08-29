@@ -1,0 +1,109 @@
+package main
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+
+	"github.com/workbuddy/token-passport/pkg/canonical"
+)
+
+func release0ContractRequest() canonical.Request {
+	return canonical.Request{
+		RequestID:       "req_contract_12345678",
+		TenantID:        "tenant_contract",
+		UserID:          "user_contract",
+		IngressProtocol: canonical.ProtocolOpenAIResponses,
+		ModelAlias:      "smart-auto",
+		Blocks: []canonical.Block{
+			{Role: "user", Type: canonical.BlockText, Text: "hello"},
+		},
+		Policy: canonical.Release0Policy(),
+	}
+}
+
+func TestAC033TransportPreservesToolSchemaCallAndResult(t *testing.T) {
+	request := release0ContractRequest()
+	request.Blocks = append(request.Blocks,
+		canonical.Block{Role: "assistant", Type: canonical.BlockToolCall, ToolCallID: "call_1", ToolName: "lookup", Arguments: map[string]any{"q": "x"}},
+		canonical.Block{Role: "tool", Type: canonical.BlockToolResult, ToolCallID: "call_1", Content: map[string]any{"answer": 42}},
+	)
+	request.Tools = []canonical.Tool{{
+		Name: "lookup",
+		InputSchema: map[string]any{
+			"type": "object",
+			"properties": map[string]any{"q": map[string]any{"type": "string"}},
+			"required": []any{"q"},
+		},
+	}}
+	mapped, err := mapCanonicalRequest(request, "provider-model")
+	if err != nil {
+		t.Fatalf("map tools: %v", err)
+	}
+	encoded, _ := json.Marshal(mapped)
+	wire := string(encoded)
+	for _, marker := range []string{`"tool_calls"`, `"tool_call_id":"call_1"`, `"parameters"`, `"required":["q"]`} {
+		if !strings.Contains(wire, marker) {
+			t.Fatalf("tool contract lost %s: %s", marker, wire)
+		}
+	}
+}
+
+func TestAC034ImageIsMappedWithoutFlattening(t *testing.T) {
+	request := release0ContractRequest()
+	request.Blocks = []canonical.Block{{Role: "user", Type: canonical.BlockImage, URL: "https://example.com/image.png"}}
+	mapped, err := mapCanonicalRequest(request, "provider-model")
+	if err != nil { t.Fatalf("map image: %v", err) }
+	encoded, _ := json.Marshal(mapped)
+	if !strings.Contains(string(encoded), `"image_url":{"url":"https://example.com/image.png"}`) { t.Fatalf("image contract lost: %s", encoded) }
+}
+
+func TestAC035ToolStreamKeepsIdentityAndEmitsCompleted(t *testing.T) {
+	body := strings.NewReader(
+		"data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"lookup\",\"arguments\":\"{\\\"q\\\":\"}}]},\"finish_reason\":null}]}\n\n" +
+			"data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"x\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":3,\"completion_tokens\":2}}\n\n" +
+			"data: [DONE]\n\n",
+	)
+	var events []canonical.Event
+	streamErr := consumeOpenAIStream("req_contract_12345678", body, func(event canonical.Event) error {
+		events = append(events, event)
+		return nil
+	})
+	if streamErr != nil {
+		t.Fatalf("consume tool stream: %v", streamErr)
+	}
+	sawCompleted := false
+	for _, event := range events {
+		if event.Type == "tool_call.delta" && (event.ToolCallID == "" || event.ToolName == "") {
+			t.Fatalf("tool identity was lost across chunks: %#v", events)
+		}
+		if event.Type == "tool_call.completed" && event.ToolCallID == "call_1" {
+			sawCompleted = true
+		}
+	}
+	if !sawCompleted {
+		t.Fatalf("tool_call.completed missing before terminal event: %#v", events)
+	}
+}
+
+func TestAC036JSONSchemaIsMappedExactlyOrRejected(t *testing.T) {
+	request := release0ContractRequest()
+	request.ResponseFormat = &canonical.ResponseFormat{
+		Type: "json_schema",
+		Name: "answer",
+		Schema: map[string]any{
+			"type": "object",
+			"properties": map[string]any{"answer": map[string]any{"type": "string"}},
+			"required": []any{"answer"},
+		},
+		Strict: true,
+	}
+	mapped, err := mapCanonicalRequest(request, "provider-model")
+	if err != nil {
+		return
+	}
+	encoded, _ := json.Marshal(mapped)
+	if !strings.Contains(string(encoded), `"response_format"`) || !strings.Contains(string(encoded), `"json_schema"`) {
+		t.Fatalf("response_format was silently dropped: %s", encoded)
+	}
+}

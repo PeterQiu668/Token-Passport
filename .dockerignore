@@ -1,0 +1,12 @@
+.git
+.env
+.tools
+node_modules
+apps/web/node_modules
+apps/web/dist
+previews
+output
+src
+docs
+*.log
+*.tmp

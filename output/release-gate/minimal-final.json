@@ -1,0 +1,111 @@
+﻿{
+    "schema_version":  "release0-gate-v1",
+    "profile":  "quick-preflight",
+    "started_at":  "2026-08-27T15:22:00.6583620Z",
+    "finished_at":  "2026-08-27T15:22:12.5594100Z",
+    "stages":  [
+                   {
+                       "name":  "toolchain",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T15:22:00.7319737Z",
+                       "duration_seconds":  0.342,
+                       "output_tail":  "go version go1.27.0 windows/amd64\nv22.22.3\n28.3.2",
+                       "error":  null
+                   },
+                   {
+                       "name":  "contracts",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T15:22:01.1489345Z",
+                       "duration_seconds":  5.381,
+                       "output_tail":  "Validated 4 JSON contract schemas.\nValidated Release 0 fixture invariants.\ngo version go1.27.0 windows/amd64\nok  \tgithub.com/workbuddy/token-passport/services/gateway/internal/gateway\t1.257s\nok  \tgithub.com/workbuddy/token-passport/services/transport-adapter\t1.013s",
+                       "error":  null
+                   },
+                   {
+                       "name":  "go-test",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T15:22:06.5305328Z",
+                       "duration_seconds":  2.713,
+                       "output_tail":  "ok  \tgithub.com/workbuddy/token-passport/pkg/canonical\t(cached)\nok  \tgithub.com/workbuddy/token-passport/services/control-api\t(cached)\n?   \tgithub.com/workbuddy/token-passport/services/gateway/cmd/gateway\t[no test files]\nok  \tgithub.com/workbuddy/token-passport/services/gateway/internal/gateway\t(cached)\nok  \tgithub.com/workbuddy/token-passport/services/mock-provider\t(cached)\nok  \tgithub.com/workbuddy/token-passport/services/policy\t(cached)\n?   \tgithub.com/workbuddy/token-passport/services/policy/cmd/policy\t[no test files]\nok  \tgithub.com/workbuddy/token-passport/services/transport-adapter\t(cached)\nok  \tgithub.com/workbuddy/token-passport/tests/faults\t0.684s\nok  \tgithub.com/workbuddy/token-passport/tests/load/cmd/loadgen\t(cached)",
+                       "error":  null
+                   },
+                   {
+                       "name":  "go-vet",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T15:22:09.2448340Z",
+                       "duration_seconds":  0.822,
+                       "output_tail":  "",
+                       "error":  null
+                   },
+                   {
+                       "name":  "registry",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T15:22:10.0777065Z",
+                       "duration_seconds":  0.231,
+                       "output_tail":  "Registry validation passed: 15 providers, 15 unique ids.\nRegistry validation passed: 15 providers, 15 unique ids.\nRegistry smoke test passed.",
+                       "error":  null
+                   },
+                   {
+                       "name":  "web-smoke",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T15:22:10.3083447Z",
+                       "duration_seconds":  0.186,
+                       "output_tail":  "Built Token Passport web console to dist/.\nWeb smoke passed: 14 views, six-role admin sources, dev bridge, locked financial paths.",
+                       "error":  null
+                   },
+                   {
+                       "name":  "secret-scan",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T15:22:10.4948992Z",
+                       "duration_seconds":  0.215,
+                       "output_tail":  "Secret scan passed: no provider-like credentials found.",
+                       "error":  null
+                   },
+                   {
+                       "name":  "compose-config",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T15:22:10.7109893Z",
+                       "duration_seconds":  0.246,
+                       "output_tail":  "",
+                       "error":  null
+                   },
+                   {
+                       "name":  "stack-health",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T15:22:10.9586296Z",
+                       "duration_seconds":  0.514,
+                       "output_tail":  "Gateway and control API are healthy.",
+                       "error":  null
+                   },
+                   {
+                       "name":  "smoke-and-protocol-e2e",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T15:22:11.4731449Z",
+                       "duration_seconds":  0.447,
+                       "output_tail":  "Smoke passed: req_3ed875cd62c0906c4a51d909e0440059; receipt=succeeded; cost=0\nResponses non-stream OK id=req_c4ef75d84b85f2e59435e7ca6f8c636d\nChat non-stream OK id=req_89b13c7984582a0971d41a2e230c37b7\nMessages non-stream OK id=req_1828a1b5f72dc4ea66ac9bed15c12c94\nResponses SSE OK\nChat SSE OK\nMessages SSE OK",
+                       "error":  null
+                   },
+                   {
+                       "name":  "security-live-and-source",
+                       "required":  true,
+                       "passed":  false,
+                       "started_at":  "2026-08-27T15:22:11.9212758Z",
+                       "duration_seconds":  0.634,
+                       "output_tail":  "",
+                       "error":  "security QA failed with exit code 1"
+                   }
+               ],
+    "passed":  false,
+    "failed_stages":  [
+                          "security-live-and-source"
+                      ]
+}

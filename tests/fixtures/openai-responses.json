@@ -1,0 +1,63 @@
+{
+  "ac": ["AC-030", "AC-033", "AC-034", "AC-036"],
+  "protocol": "openai_responses",
+  "request": {
+    "model": "smart-auto",
+    "instructions": "Return a grounded answer.",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {"type": "input_text", "text": "Read the image and check the weather."},
+          {"type": "input_image", "image_url": "https://example.com/weather.png"}
+        ]
+      },
+      {
+        "type": "function_call",
+        "call_id": "call_weather_1",
+        "name": "lookup_weather",
+        "arguments": "{\"city\":\"Shanghai\"}"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "call_weather_1",
+        "output": {"temperature_c": 27}
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "name": "lookup_weather",
+        "description": "Look up current weather.",
+        "parameters": {
+          "type": "object",
+          "properties": {"city": {"type": "string"}},
+          "required": ["city"],
+          "additionalProperties": false
+        },
+        "strict": true
+      }
+    ],
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "weather_answer",
+        "schema": {
+          "type": "object",
+          "properties": {"summary": {"type": "string"}},
+          "required": ["summary"],
+          "additionalProperties": false
+        },
+        "strict": true
+      }
+    },
+    "stream": true,
+    "max_output_tokens": 256
+  },
+  "expected": {
+    "block_types": ["text", "text", "image", "tool_call", "tool_result"],
+    "tool_name": "lookup_weather",
+    "response_format": "json_schema"
+  }
+}

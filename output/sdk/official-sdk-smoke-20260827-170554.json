@@ -1,0 +1,60 @@
+{
+  "checks": [
+    {
+      "duration_ms": 3.96,
+      "name": "locked SDK versions",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 101.07,
+      "name": "create owner session",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 467.86,
+      "name": "create one-time Relay Key",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 2373.91,
+      "name": "OpenAI models list",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 332.1,
+      "error": "Error code: 429 - {'error': {'code': 'FREE_CAPACITY_UNAVAILABLE', 'message': 'no owner-scoped zero-cost candidate satisfies the request', 'request_id': 'req_982e8973a6a7af3ab6ac505a4892e4e0', 'retryable': True}}",
+      "error_type": "RateLimitError",
+      "name": "OpenAI Responses non-stream",
+      "status": "failed"
+    }
+  ],
+  "control_url": "http://127.0.0.1:18081",
+  "duration_ms": 3468.47,
+  "fatal_error": {
+    "message": "Error code: 429 - {'error': {'code': 'FREE_CAPACITY_UNAVAILABLE', 'message': 'no owner-scoped zero-cost candidate satisfies the request', 'request_id': 'req_982e8973a6a7af3ab6ac505a4892e4e0', 'retryable': True}}",
+    "type": "RateLimitError"
+  },
+  "finished_at": "2026-08-27T17:05:54.312974+00:00",
+  "gateway_url": "http://127.0.0.1:18080",
+  "modes": [
+    "non-stream",
+    "stream"
+  ],
+  "protocols": [
+    "openai-responses",
+    "openai-chat-completions",
+    "anthropic-messages"
+  ],
+  "python": "3.12.9",
+  "relay_key_revoked": true,
+  "request_count": 0,
+  "request_ids": [],
+  "schema_version": 1,
+  "sdk_versions": {
+    "anthropic": "1.1.0",
+    "openai": "3.5.0"
+  },
+  "started_at": "2026-08-27T17:05:50.844507+00:00",
+  "status": "failed",
+  "suite": "official-sdk-smoke"
+}

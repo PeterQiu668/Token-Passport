@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://token-passport.local/schemas/provider-registry.schema.json",
+  "title": "Token Passport Provider Registry",
+  "type": "object",
+  "required": ["version", "providers"],
+  "properties": {
+    "version": { "type": "string" },
+    "providers": {
+      "type": "array",
+      "minItems": 15,
+      "items": { "$ref": "#/$defs/provider" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "required": ["id", "name", "region", "base_urls", "source_urls", "reviewed_at", "lifecycle", "free_quota_type", "dimensions", "capabilities", "cost_mode", "training", "commercial", "resale", "pooling", "identity", "payment", "reachability", "data_residency", "confidence"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "region": { "type": "string", "enum": ["global", "china", "eu", "us", "provider_dependent", "not_applicable"] },
+        "base_urls": { "type": "array", "items": { "type": "string", "format": "uri" } },
+        "source_urls": { "type": "array", "minItems": 1, "items": { "type": "string", "format": "uri" } },
+        "reviewed_at": { "type": "string", "format": "date" },
+        "lifecycle": { "type": "string", "enum": ["candidate", "test_only", "paid_baseline", "terms_blocked", "ended"] },
+        "free_quota_type": { "type": "string", "enum": ["one_time", "daily_refill", "rate_only", "always_free", "promo", "none_confirmed", "ended"] },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "value", "unit", "source_url", "production_fact", "reset_timezone", "valid_until", "discovery_mode"],
+            "properties": {
+              "name": { "type": "string" },
+              "value": { "type": ["number", "null"] },
+              "unit": { "type": "string" },
+              "source_url": { "type": ["string", "null"] },
+              "production_fact": { "type": "boolean" },
+              "reset_timezone": { "type": ["string", "null"] },
+              "valid_until": { "type": ["string", "null"] },
+              "discovery_mode": { "type": ["string", "null"] }
+            },
+            "additionalProperties": false
+          }
+        },
+        "capabilities": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "cost_mode": { "type": "string", "enum": ["free_and_paid", "trial_then_paid", "paid_only", "promo", "ended"] },
+        "training": { "type": "string", "enum": ["not_used", "used_by_default", "may_be_used", "opt_out_available", "upstream_dependent", "unknown", "not_applicable"] },
+        "commercial": { "type": "string", "enum": ["allowed_subject_to_terms", "prototype_only", "unknown", "not_applicable"] },
+        "resale": { "type": "string", "enum": ["authorized", "contract_required", "not_authorized", "prohibited", "not_applicable"] },
+        "pooling": { "type": "string", "enum": ["authorized", "not_authorized", "prohibited", "not_applicable"] },
+        "identity": { "type": "string", "enum": ["required", "not_required", "depends", "unknown", "not_applicable"] },
+        "payment": { "type": "string", "enum": ["required", "not_required", "depends", "unknown", "not_applicable"] },
+        "reachability": { "type": "string", "enum": ["available", "region_limited", "account_dependent", "unknown", "ended"] },
+        "data_residency": { "type": "string", "enum": ["global_edge", "region_selectable", "documented_region", "provider_policy", "unknown", "not_applicable"] },
+        "confidence": { "type": "string", "enum": ["high", "medium", "low", "unverified"] }
+      },
+      "additionalProperties": false
+    }
+  }
+}

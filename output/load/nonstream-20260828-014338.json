@@ -1,0 +1,260 @@
+{
+  "schema_version": "release0-load-v1",
+  "mode": "nonstream",
+  "profile": "release0-full",
+  "started_at": "2026-08-27T17:43:46.3973124Z",
+  "finished_at": "2026-08-27T17:44:41.1122114Z",
+  "elapsed_seconds": 54.714899,
+  "target": {
+    "rps": 500,
+    "workers": 768,
+    "concurrency": 1000,
+    "duration_seconds": 30
+  },
+  "achieved_rps": 272.6314088599524,
+  "requests": {
+    "total": 14917,
+    "succeeded": 765,
+    "failed": 14152,
+    "error_rate": 0.9487162298049205,
+    "bytes_read": 894196,
+    "max_in_flight": 769,
+    "status_codes": {
+      "200": 765,
+      "429": 108,
+      "503": 3758
+    },
+    "errors": {
+      "http_status_429": 108,
+      "http_status_503": 3758,
+      "scheduler_overflow": 10286
+    },
+    "latency": {
+      "p50_ms": 0,
+      "p95_ms": 9250,
+      "p99_ms": 12306,
+      "max_ms": 13009
+    }
+  },
+  "thresholds": {
+    "max_error_rate": 0.01,
+    "max_p95_ms": 2000,
+    "minimum_rate_ratio": 0.9,
+    "max_memory_growth_percent": 30,
+    "minimum_memory_growth_bytes_before_percent_gate": 67108864,
+    "max_goroutine_growth_percent": 20,
+    "minimum_goroutine_growth_before_percent_gate": 8,
+    "max_fd_growth_percent": 20,
+    "minimum_fd_or_handle_growth_before_percent_gate": 32
+  },
+  "resource_samples": [
+    {
+      "at": "2026-08-27T17:43:38.6082925Z",
+      "load_process_goroutines": 3,
+      "load_process_fd_or_handles": 107,
+      "load_process_fd_metric": "windows_handle",
+      "container_memory_bytes": 67314382,
+      "containers": [
+        {
+          "service": "gateway",
+          "container_id": "00f573bb6bfe",
+          "memory_bytes": 16735272,
+          "pids": 24,
+          "health": "running"
+        },
+        {
+          "service": "control-api",
+          "container_id": "692d3d45fd63",
+          "memory_bytes": 26948403,
+          "pids": 18,
+          "health": "running"
+        },
+        {
+          "service": "policy",
+          "container_id": "ee0b13c8ef0b",
+          "memory_bytes": 14029946,
+          "pids": 16,
+          "health": "running"
+        },
+        {
+          "service": "transport-adapter",
+          "container_id": "6d99dd1a3caf",
+          "memory_bytes": 9600761,
+          "pids": 18,
+          "health": "running"
+        }
+      ]
+    },
+    {
+      "at": "2026-08-27T17:44:01.3974141Z",
+      "load_process_goroutines": 2308,
+      "load_process_fd_or_handles": 937,
+      "load_process_fd_metric": "windows_handle",
+      "container_memory_bytes": 318232329,
+      "containers": [
+        {
+          "service": "gateway",
+          "container_id": "00f573bb6bfe",
+          "memory_bytes": 104532541,
+          "pids": 24,
+          "health": "running"
+        },
+        {
+          "service": "control-api",
+          "container_id": "692d3d45fd63",
+          "memory_bytes": 78349598,
+          "pids": 18,
+          "health": "running"
+        },
+        {
+          "service": "policy",
+          "container_id": "ee0b13c8ef0b",
+          "memory_bytes": 62128128,
+          "pids": 16,
+          "health": "running"
+        },
+        {
+          "service": "transport-adapter",
+          "container_id": "6d99dd1a3caf",
+          "memory_bytes": 73222062,
+          "pids": 18,
+          "health": "running"
+        }
+      ]
+    },
+    {
+      "at": "2026-08-27T17:44:16.3978423Z",
+      "load_process_goroutines": 2308,
+      "load_process_fd_or_handles": 939,
+      "load_process_fd_metric": "windows_handle",
+      "container_memory_bytes": 368543006,
+      "containers": [
+        {
+          "service": "gateway",
+          "container_id": "00f573bb6bfe",
+          "memory_bytes": 106430464,
+          "pids": 24,
+          "health": "running"
+        },
+        {
+          "service": "control-api",
+          "container_id": "692d3d45fd63",
+          "memory_bytes": 83267420,
+          "pids": 18,
+          "health": "running"
+        },
+        {
+          "service": "policy",
+          "container_id": "ee0b13c8ef0b",
+          "memory_bytes": 63082332,
+          "pids": 16,
+          "health": "running"
+        },
+        {
+          "service": "transport-adapter",
+          "container_id": "6d99dd1a3caf",
+          "memory_bytes": 115762790,
+          "pids": 18,
+          "health": "running"
+        }
+      ]
+    },
+    {
+      "at": "2026-08-27T17:44:31.3980669Z",
+      "load_process_goroutines": 2308,
+      "load_process_fd_or_handles": 941,
+      "load_process_fd_metric": "windows_handle",
+      "container_memory_bytes": 409626213,
+      "containers": [
+        {
+          "service": "gateway",
+          "container_id": "00f573bb6bfe",
+          "memory_bytes": 111253913,
+          "pids": 24,
+          "health": "running"
+        },
+        {
+          "service": "control-api",
+          "container_id": "692d3d45fd63",
+          "memory_bytes": 87566581,
+          "pids": 19,
+          "health": "running"
+        },
+        {
+          "service": "policy",
+          "container_id": "ee0b13c8ef0b",
+          "memory_bytes": 72393687,
+          "pids": 16,
+          "health": "running"
+        },
+        {
+          "service": "transport-adapter",
+          "container_id": "6d99dd1a3caf",
+          "memory_bytes": 138412032,
+          "pids": 18,
+          "health": "running"
+        }
+      ]
+    },
+    {
+      "at": "2026-08-27T17:44:42.7704533Z",
+      "load_process_goroutines": 1,
+      "load_process_fd_or_handles": 180,
+      "load_process_fd_metric": "windows_handle",
+      "container_memory_bytes": 397714389,
+      "containers": [
+        {
+          "service": "gateway",
+          "container_id": "00f573bb6bfe",
+          "memory_bytes": 102980648,
+          "pids": 24,
+          "health": "running"
+        },
+        {
+          "service": "control-api",
+          "container_id": "692d3d45fd63",
+          "memory_bytes": 86696263,
+          "pids": 19,
+          "health": "running"
+        },
+        {
+          "service": "policy",
+          "container_id": "ee0b13c8ef0b",
+          "memory_bytes": 72351744,
+          "pids": 16,
+          "health": "running"
+        },
+        {
+          "service": "transport-adapter",
+          "container_id": "6d99dd1a3caf",
+          "memory_bytes": 135685734,
+          "pids": 18,
+          "health": "running"
+        }
+      ]
+    }
+  ],
+  "resource_trend": {
+    "container_memory_start_bytes": 67314382,
+    "container_memory_end_bytes": 397714389,
+    "container_memory_growth_bytes": 330400007,
+    "container_memory_growth_percent": 490.8312268246034,
+    "load_process_goroutines_start": 3,
+    "load_process_goroutines_end": 1,
+    "load_process_goroutine_growth": -2,
+    "load_process_goroutine_growth_percent": -66.66666666666666,
+    "load_process_fd_or_handles_start": 107,
+    "load_process_fd_or_handles_end": 180,
+    "load_process_fd_or_handles_growth": 73,
+    "load_process_fd_or_handles_growth_percent": 68.22429906542055
+  },
+  "docker_metrics_mode": "required_fail_closed",
+  "passed": false,
+  "violations": [
+    "P95 latency 9250ms exceeds 2000ms",
+    "achieved RPS 272.63 is below 450.00",
+    "container memory grew 330400007 bytes (490.83%)",
+    "error rate 0.948716 exceeds 0.010000",
+    "load-process FD/handles grew 73 (68.22%)"
+  ]
+}

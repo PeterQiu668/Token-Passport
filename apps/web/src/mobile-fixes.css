@@ -1,0 +1,53 @@
+.content > .panel + .panel {
+  margin-top: 16px;
+}
+
+.admin-source,
+.section-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-source button {
+  padding: 5px 8px;
+}
+
+.source-meta {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.section-source {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.section-source span:last-child {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.panel + .boundary {
+  margin-top: 14px;
+}
+
+@media (max-width: 720px) {
+  .nav-title + nav {
+    scrollbar-width: none;
+  }
+
+  nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .role-label select {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "version": "2026-08-26-r0",
+  "providers": [
+    {
+      "id": "cloudflare_workers_ai", "name": "Cloudflare Workers AI", "region": "global",
+      "base_urls": ["https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run"],
+      "source_urls": ["https://developers.cloudflare.com/workers-ai/platform/pricing/", "https://developers.cloudflare.com/ai-gateway/usage/rest-api/"],
+      "reviewed_at": "2026-08-26", "lifecycle": "candidate", "free_quota_type": "daily_refill",
+      "dimensions": [{"name":"neurons_per_day","value":10000,"unit":"neurons","source_url":"https://developers.cloudflare.com/workers-ai/platform/pricing/","production_fact":true,"reset_timezone":"UTC","valid_until":"2026-09-09","discovery_mode":null}],
+      "capabilities": ["text","image","embedding","audio"], "cost_mode": "free_and_paid", "training": "unknown", "commercial": "allowed_subject_to_terms", "resale": "not_authorized", "pooling": "prohibited", "identity": "depends", "payment": "depends", "reachability": "available", "data_residency": "global_edge", "confidence": "high"
+    },
+    {
+      "id": "groq", "name": "GroqCloud", "region": "provider_dependent", "base_urls": ["https://api.groq.com/openai/v1"],
+      "source_urls": ["https://console.groq.com/docs/overview", "https://console.groq.com/docs/rate-limits"], "reviewed_at": "2026-08-26", "lifecycle": "candidate", "free_quota_type": "rate_only",
+      "dimensions": [{"name":"model_rate_limits","value":null,"unit":"rpm_rpd_tpm_tpd","source_url":"https://console.groq.com/docs/rate-limits","production_fact":false,"reset_timezone":null,"valid_until":null,"discovery_mode":"provider_console_or_response_headers"}],
+      "capabilities": ["text","audio","tools"], "cost_mode": "free_and_paid", "training": "unknown", "commercial": "unknown", "resale": "not_authorized", "pooling": "prohibited", "identity": "unknown", "payment": "unknown", "reachability": "account_dependent", "data_residency": "unknown", "confidence": "high"
+    },
+    {
+      "id": "google_gemini", "name": "Google Gemini Developer API", "region": "provider_dependent", "base_urls": ["https://generativelanguage.googleapis.com/v1beta/openai/"],
+      "source_urls": ["https://ai.google.dev/gemini-api/docs/pricing", "https://ai.google.dev/gemini-api/docs/rate-limits"], "reviewed_at": "2026-08-26", "lifecycle": "candidate", "free_quota_type": "rate_only",
+      "dimensions": [{"name":"model_rate_limits","value":null,"unit":"rpm_tpm_rpd","source_url":"https://ai.google.dev/gemini-api/docs/rate-limits","production_fact":false,"reset_timezone":null,"valid_until":null,"discovery_mode":"project_and_model_discovery"}],
+      "capabilities": ["text","vision","image","audio","video","embedding","tools"], "cost_mode": "free_and_paid", "training": "used_by_default", "commercial": "allowed_subject_to_terms", "resale": "not_authorized", "pooling": "prohibited", "identity": "depends", "payment": "depends", "reachability": "region_limited", "data_residency": "provider_policy", "confidence": "high"
+    },
+    {
+      "id": "openrouter", "name": "OpenRouter", "region": "global", "base_urls": ["https://openrouter.ai/api/v1"],
+      "source_urls": ["https://openrouter.ai/docs/faq", "https://openrouter.ai/docs/guides/overview/auth/byok"], "reviewed_at": "2026-08-26", "lifecycle": "candidate", "free_quota_type": "daily_refill",
+      "dimensions": [{"name":"free_model_requests_per_day","value":50,"unit":"requests","source_url":"https://openrouter.ai/docs/faq","production_fact":true,"reset_timezone":"provider_defined","valid_until":"2026-09-09","discovery_mode":null}],
+      "capabilities": ["text","vision","tools"], "cost_mode": "free_and_paid", "training": "upstream_dependent", "commercial": "allowed_subject_to_terms", "resale": "not_authorized", "pooling": "prohibited", "identity": "depends", "payment": "depends", "reachability": "available", "data_residency": "provider_policy", "confidence": "high"
+    },
+    {
+      "id": "cerebras", "name": "Cerebras Inference", "region": "provider_dependent", "base_urls": ["https://api.cerebras.ai/v1"],
+      "source_urls": ["https://inference-docs.cerebras.ai/", "https://inference-docs.cerebras.ai/support/rate-limits"], "reviewed_at": "2026-08-26", "lifecycle": "test_only", "free_quota_type": "one_time",
+      "dimensions": [{"name":"trial_credit","value":null,"unit":"usd","source_url":"https://inference-docs.cerebras.ai/support/rate-limits","production_fact":false,"reset_timezone":null,"valid_until":null,"discovery_mode":"account_console; expires_30_days_after_account_grant"}],
+      "capabilities": ["text","tools"], "cost_mode": "trial_then_paid", "training": "unknown", "commercial": "unknown", "resale": "not_authorized", "pooling": "prohibited", "identity": "depends", "payment": "required", "reachability": "account_dependent", "data_residency": "unknown", "confidence": "high"
+    },
+    {
+      "id": "huggingface_inference", "name": "Hugging Face Inference Providers", "region": "global", "base_urls": ["https://router.huggingface.co/v1"],
+      "source_urls": ["https://huggingface.co/docs/inference-providers/pricing"], "reviewed_at": "2026-08-26", "lifecycle": "test_only", "free_quota_type": "promo",
+      "dimensions": [{"name":"monthly_credit","value":0.1,"unit":"usd","source_url":"https://huggingface.co/docs/inference-providers/pricing","production_fact":true,"reset_timezone":"provider_defined","valid_until":"2026-09-09","discovery_mode":null}],
+      "capabilities": ["text","image","audio"], "cost_mode": "free_and_paid", "training": "upstream_dependent", "commercial": "unknown", "resale": "not_authorized", "pooling": "prohibited", "identity": "depends", "payment": "depends", "reachability": "available", "data_residency": "provider_policy", "confidence": "high"
+    },
+    {
+      "id": "vercel_ai_gateway", "name": "Vercel AI Gateway", "region": "global", "base_urls": ["https://ai-gateway.vercel.sh/v1"],
+      "source_urls": ["https://vercel.com/docs/ai-gateway", "https://examples.vercel.com/docs/ai-gateway/pricing"], "reviewed_at": "2026-08-26", "lifecycle": "test_only", "free_quota_type": "promo",
+      "dimensions": [{"name":"monthly_gateway_credit","value":5,"unit":"usd","source_url":"https://examples.vercel.com/docs/ai-gateway/pricing","production_fact":true,"reset_timezone":"provider_defined","valid_until":"2026-09-09","discovery_mode":null}],
+      "capabilities": ["text","embedding","tools"], "cost_mode": "free_and_paid", "training": "upstream_dependent", "commercial": "allowed_subject_to_terms", "resale": "not_authorized", "pooling": "prohibited", "identity": "depends", "payment": "depends", "reachability": "available", "data_residency": "provider_policy", "confidence": "medium"
+    },
+    {
+      "id": "mistral", "name": "Mistral AI La Plateforme", "region": "eu", "base_urls": ["https://api.mistral.ai/v1"],
+      "source_urls": ["https://docs.mistral.ai/resources/migration-guides", "https://help.mistral.ai/en/articles/698531-why-am-i-hitting-api-rate-limits-and-how-do-i-increase-them"], "reviewed_at": "2026-08-26", "lifecycle": "test_only", "free_quota_type": "rate_only",
+      "dimensions": [{"name":"evaluation_rate_limits","value":null,"unit":"provider_defined","source_url":"https://help.mistral.ai/en/articles/698531-why-am-i-hitting-api-rate-limits-and-how-do-i-increase-them","production_fact":false,"reset_timezone":null,"valid_until":null,"discovery_mode":"provider_console"}],
+      "capabilities": ["text","embedding","ocr","tools"], "cost_mode": "free_and_paid", "training": "opt_out_available", "commercial": "prototype_only", "resale": "not_authorized", "pooling": "prohibited", "identity": "unknown", "payment": "depends", "reachability": "region_limited", "data_residency": "provider_policy", "confidence": "high"
+    },
+    {
+      "id": "openai", "name": "OpenAI API", "region": "provider_dependent", "base_urls": ["https://api.openai.com/v1"],
+      "source_urls": ["https://platform.openai.com/pricing", "https://platform.openai.com/docs/models/default-usage-policies-by-endpoint"], "reviewed_at": "2026-08-26", "lifecycle": "paid_baseline", "free_quota_type": "none_confirmed", "dimensions": [],
+      "capabilities": ["text","vision","image","audio","embedding","realtime","tools"], "cost_mode": "paid_only", "training": "not_used", "commercial": "allowed_subject_to_terms", "resale": "contract_required", "pooling": "not_authorized", "identity": "depends", "payment": "required", "reachability": "region_limited", "data_residency": "provider_policy", "confidence": "high"
+    },
+    {
+      "id": "anthropic", "name": "Anthropic API", "region": "provider_dependent", "base_urls": ["https://api.anthropic.com/v1"],
+      "source_urls": ["https://support.anthropic.com/en/articles/8987200-can-i-use-the-anthropic-api-for-individual-use"], "reviewed_at": "2026-08-26", "lifecycle": "paid_baseline", "free_quota_type": "none_confirmed", "dimensions": [],
+      "capabilities": ["text","vision","tools"], "cost_mode": "paid_only", "training": "unknown", "commercial": "allowed_subject_to_terms", "resale": "not_authorized", "pooling": "prohibited", "identity": "depends", "payment": "required", "reachability": "region_limited", "data_residency": "provider_policy", "confidence": "medium"
+    },
+    {
+      "id": "alibaba_bailian", "name": "阿里云百炼 Model Studio", "region": "china", "base_urls": ["https://dashscope.aliyuncs.com/compatible-mode/v1"],
+      "source_urls": ["https://help.aliyun.com/zh/model-studio/new-free-quota", "https://help.aliyun.com/zh/model-studio/more-tools"], "reviewed_at": "2026-08-26", "lifecycle": "candidate", "free_quota_type": "one_time",
+      "dimensions": [{"name":"model_trial_quota","value":null,"unit":"tokens_per_model","source_url":"https://help.aliyun.com/zh/model-studio/new-free-quota","production_fact":false,"reset_timezone":null,"valid_until":null,"discovery_mode":"model_catalog_and_account_console"}],
+      "capabilities": ["text","vision","image","audio","video","embedding"], "cost_mode": "trial_then_paid", "training": "unknown", "commercial": "allowed_subject_to_terms", "resale": "not_authorized", "pooling": "prohibited", "identity": "required", "payment": "depends", "reachability": "region_limited", "data_residency": "documented_region", "confidence": "high"
+    },
+    {
+      "id": "zhipu_bigmodel", "name": "智谱 BigModel 开放平台", "region": "china", "base_urls": ["https://open.bigmodel.cn/api/paas/v4"],
+      "source_urls": ["https://docs.bigmodel.cn/cn/guide/models/free/glm-4.7-flash", "https://docs.bigmodel.cn/cn/guide/start/model-overview"], "reviewed_at": "2026-08-26", "lifecycle": "candidate", "free_quota_type": "always_free",
+      "dimensions": [{"name":"free_model_catalog","value":null,"unit":"models","source_url":"https://docs.bigmodel.cn/cn/guide/start/model-overview","production_fact":false,"reset_timezone":null,"valid_until":null,"discovery_mode":"model_catalog"}],
+      "capabilities": ["text","vision","image","tools"], "cost_mode": "free_and_paid", "training": "unknown", "commercial": "unknown", "resale": "not_authorized", "pooling": "prohibited", "identity": "depends", "payment": "depends", "reachability": "region_limited", "data_residency": "provider_policy", "confidence": "high"
+    },
+    {
+      "id": "siliconflow", "name": "硅基流动 SiliconFlow", "region": "china", "base_urls": ["https://api.siliconflow.cn/v1"],
+      "source_urls": ["https://docs.siliconflow.cn/cn/userguide/quickstart", "https://docs.siliconflow.cn/cn/userguide/rate-limits/rate-limit-and-upgradation"], "reviewed_at": "2026-08-26", "lifecycle": "candidate", "free_quota_type": "always_free",
+      "dimensions": [{"name":"free_model_limits","value":null,"unit":"model_defined","source_url":"https://docs.siliconflow.cn/cn/userguide/rate-limits/rate-limit-and-upgradation","production_fact":false,"reset_timezone":null,"valid_until":null,"discovery_mode":"model_market_and_account"}],
+      "capabilities": ["text","vision","image","audio","embedding","rerank"], "cost_mode": "free_and_paid", "training": "unknown", "commercial": "unknown", "resale": "not_authorized", "pooling": "prohibited", "identity": "required", "payment": "depends", "reachability": "region_limited", "data_residency": "provider_policy", "confidence": "high"
+    },
+    {
+      "id": "b_ai", "name": "B.AI", "region": "provider_dependent", "base_urls": [],
+      "source_urls": ["https://docs.b.ai/llmservice/promotions-and-pricing-notices/", "https://docs.b.ai/llmservice/pricing-and-usage/"], "reviewed_at": "2026-08-26", "lifecycle": "candidate", "free_quota_type": "promo",
+      "dimensions": [{"name":"promotion_price","value":null,"unit":"credits","source_url":"https://docs.b.ai/llmservice/promotions-and-pricing-notices/","production_fact":false,"reset_timezone":null,"valid_until":null,"discovery_mode":"official_page_daily_review"}],
+      "capabilities": ["text","vision","image"], "cost_mode": "promo", "training": "unknown", "commercial": "unknown", "resale": "not_authorized", "pooling": "prohibited", "identity": "unknown", "payment": "unknown", "reachability": "account_dependent", "data_residency": "unknown", "confidence": "high"
+    },
+    {
+      "id": "github_models", "name": "GitHub Models", "region": "not_applicable", "base_urls": [],
+      "source_urls": ["https://docs.github.com/en/github-models"], "reviewed_at": "2026-08-26", "lifecycle": "ended", "free_quota_type": "ended", "dimensions": [],
+      "capabilities": [], "cost_mode": "ended", "training": "not_applicable", "commercial": "not_applicable", "resale": "not_applicable", "pooling": "not_applicable", "identity": "not_applicable", "payment": "not_applicable", "reachability": "ended", "data_residency": "not_applicable", "confidence": "high"
+    }
+  ]
+}

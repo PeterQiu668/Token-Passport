@@ -1,0 +1,55 @@
+{
+  "checks": [
+    {
+      "duration_ms": 2.7,
+      "name": "locked SDK versions",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 109.49,
+      "name": "create owner session",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 3.44,
+      "name": "create one-time Relay Key",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 970.4,
+      "error": "OpenAI SDK models list omitted smart-auto",
+      "error_type": "AssertionError",
+      "name": "OpenAI models list",
+      "status": "failed"
+    }
+  ],
+  "control_url": "http://127.0.0.1:18081",
+  "duration_ms": 1258.87,
+  "fatal_error": {
+    "message": "OpenAI SDK models list omitted smart-auto",
+    "type": "AssertionError"
+  },
+  "finished_at": "2026-08-27T16:17:46.324300+00:00",
+  "gateway_url": "http://127.0.0.1:18080",
+  "modes": [
+    "non-stream",
+    "stream"
+  ],
+  "protocols": [
+    "openai-responses",
+    "openai-chat-completions",
+    "anthropic-messages"
+  ],
+  "python": "3.12.9",
+  "relay_key_revoked": true,
+  "request_count": 0,
+  "request_ids": [],
+  "schema_version": 1,
+  "sdk_versions": {
+    "anthropic": "1.1.0",
+    "openai": "3.5.0"
+  },
+  "started_at": "2026-08-27T16:17:45.065431+00:00",
+  "status": "failed",
+  "suite": "official-sdk-smoke"
+}

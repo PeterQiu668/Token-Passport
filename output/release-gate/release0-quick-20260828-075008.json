@@ -1,0 +1,129 @@
+﻿{
+    "schema_version":  "release0-gate-v1",
+    "profile":  "quick-preflight",
+    "started_at":  "2026-08-27T23:50:08.4543370Z",
+    "finished_at":  "2026-08-27T23:53:23.4388349Z",
+    "stages":  [
+                   {
+                       "name":  "toolchain",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:50:08.5742674Z",
+                       "duration_seconds":  0.352,
+                       "output_tail":  "go version go1.27.0 windows/amd64\nv22.22.3\n28.3.2",
+                       "error":  null
+                   },
+                   {
+                       "name":  "contracts",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:50:09.0440891Z",
+                       "duration_seconds":  5.157,
+                       "output_tail":  "Validated 4 JSON contract schemas.\nValidated Release 0 fixture invariants.\ngo version go1.27.0 windows/amd64\nok  \tgithub.com/workbuddy/token-passport/services/gateway/internal/gateway\t1.249s\nok  \tgithub.com/workbuddy/token-passport/services/transport-adapter\t0.786s",
+                       "error":  null
+                   },
+                   {
+                       "name":  "go-test",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:50:14.2014479Z",
+                       "duration_seconds":  2.938,
+                       "output_tail":  "ok  \tgithub.com/workbuddy/token-passport/pkg/canonical\t(cached)\nok  \tgithub.com/workbuddy/token-passport/services/control-api\t(cached)\n?   \tgithub.com/workbuddy/token-passport/services/gateway/cmd/gateway\t[no test files]\nok  \tgithub.com/workbuddy/token-passport/services/gateway/internal/gateway\t(cached)\nok  \tgithub.com/workbuddy/token-passport/services/mock-provider\t(cached)\nok  \tgithub.com/workbuddy/token-passport/services/policy\t(cached)\n?   \tgithub.com/workbuddy/token-passport/services/policy/cmd/policy\t[no test files]\nok  \tgithub.com/workbuddy/token-passport/services/transport-adapter\t(cached)\nok  \tgithub.com/workbuddy/token-passport/tests/faults\t(cached)\nok  \tgithub.com/workbuddy/token-passport/tests/load/cmd/loadgen\t(cached)\n?   \tgithub.com/workbuddy/token-passport/tests/load/cmd/quota-race\t[no test files]",
+                       "error":  null
+                   },
+                   {
+                       "name":  "go-vet",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:50:17.1408154Z",
+                       "duration_seconds":  2.824,
+                       "output_tail":  "",
+                       "error":  null
+                   },
+                   {
+                       "name":  "registry",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:50:19.9739860Z",
+                       "duration_seconds":  0.233,
+                       "output_tail":  "Registry validation passed: 15 providers, 15 unique ids.\nRegistry validation passed: 15 providers, 15 unique ids.\nRegistry smoke test passed.",
+                       "error":  null
+                   },
+                   {
+                       "name":  "web-smoke",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:50:20.2070272Z",
+                       "duration_seconds":  0.196,
+                       "output_tail":  "Built Token Passport web console to dist/.\nWeb smoke passed: 14 views, six-role admin sources, dev bridge, locked financial paths.",
+                       "error":  null
+                   },
+                   {
+                       "name":  "secret-scan",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:50:20.4027513Z",
+                       "duration_seconds":  0.394,
+                       "output_tail":  "Secret scan passed: no provider-like credentials found.",
+                       "error":  null
+                   },
+                   {
+                       "name":  "compose-config",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:50:20.7966458Z",
+                       "duration_seconds":  0.33,
+                       "output_tail":  "",
+                       "error":  null
+                   },
+                   {
+                       "name":  "stack-health",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:50:21.1283376Z",
+                       "duration_seconds":  2.155,
+                       "output_tail":  "Gateway and control API are healthy.",
+                       "error":  null
+                   },
+                   {
+                       "name":  "smoke-and-protocol-e2e",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:50:23.2896508Z",
+                       "duration_seconds":  26.338,
+                       "output_tail":  "Smoke passed: req_a4585c51d5bd5e91029d54585535a7ba; receipt=succeeded; cost=0\nResponses non-stream OK id=req_7c18a03d3384678668b80bcf32913451\nChat non-stream OK id=req_86a786f4f65a5fd176d1ad9fce9f41bc\nMessages non-stream OK id=req_8d928131bf8f68efa03cac6f1883c077\nResponses SSE OK\nChat SSE OK\nMessages SSE OK",
+                       "error":  null
+                   },
+                   {
+                       "name":  "security-live-and-source",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:50:49.6282073Z",
+                       "duration_seconds":  4.712,
+                       "output_tail":  "TAP version 13\n# Subtest: AC-002~004/037~042/048 control API live smoke\nok 1 - AC-002~004/037~042/048 control API live smoke\n  ---\n  duration_ms: 3992.0535\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-040 transport rejects internal and metadata targets before grant consumption\nok 2 - AC-040 transport rejects internal and metadata targets before grant consumption\n  ---\n  duration_ms: 287.232\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-002/038: credentials use AES-GCM with owner-bound AAD and hidden storage fields\nok 3 - AC-002/038: credentials use AES-GCM with owner-bound AAD and hidden storage fields\n  ---\n  duration_ms: 12.262\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-003/004: public connection and receipt reads are scoped to tenant and user\nok 4 - AC-003/004: public connection and receipt reads are scoped to tenant and user\n  ---\n  duration_ms: 3.1211\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-003/039: grant issuance binds the authenticated internal owner to the request body\nok 5 - AC-003/039: grant issuance binds the authenticated internal owner to the request body\n  ---\n  duration_ms: 1.757\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-004: receipt ingestion binds the authenticated internal owner to receipt ownership\nok 6 - AC-004: receipt ingestion binds the authenticated internal owner to receipt ownership\n  ---\n  duration_ms: 1.4987\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-037: Relay Keys are HMAC-indexed and plaintext is returned only at creation\nok 7 - AC-037: Relay Keys are HMAC-indexed and plaintext is returned only at creation\n  ---\n  duration_ms: 3.584\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-039: grants are complete, short-lived, one-time, and burned before binding checks\nok 8 - AC-039: grants are complete, short-lived, one-time, and burned before binding checks\n  ---\n  duration_ms: 2.4045\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-040: transport applies exact allowlist, IP filtering, DNS pinning, and no redirects\nok 9 - AC-040: transport applies exact allowlist, IP filtering, DNS pinning, and no redirects\n  ---\n  duration_ms: 2.4563\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-041: role checks and object ownership are enforced server-side\nok 10 - AC-041: role checks and object ownership are enforced server-side\n  ---\n  duration_ms: 0.8453\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-042: ordinary policy evaluation rejects personal subscriptions and pooled credentials\nok 11 - AC-042: ordinary policy evaluation rejects personal subscriptions and pooled credentials\n  ---\n  duration_ms: 1.3877\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-003/042: stream-locked policy paths still run tenant and pooling rejection\nok 12 - AC-003/042: stream-locked policy paths still run tenant and pooling rejection\n  ---\n  duration_ms: 1.464\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-003/041: route locks are tenant and user scoped\nok 13 - AC-003/041: route locks are tenant and user scoped\n  ---\n  duration_ms: 1.327\n  type: \u0027test\u0027\n  ...\n# Subtest: AC-048: wallet and platform pool are fail-closed with no mutation route\nok 14 - AC-048: wallet and platform pool are fail-closed with no mutation route\n  ---\n  duration_ms: 2.7624\n  type: \u0027test\u0027\n  ...\n1..14\n# tests 14\n# suites 0\n# pass 14\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 4428.1369",
+                       "error":  null
+                   },
+                   {
+                       "name":  "restart-consistency",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:50:54.3411225Z",
+                       "duration_seconds":  73.341,
+                       "output_tail":  "Restart consistency gate passed. Report: C:\\Users\\Administrator\\Documents\\AI WORKS\\projects\\free-token-passport\\output\\restart\\restart-consistency-20260828-075054.json",
+                       "error":  null
+                   },
+                   {
+                       "name":  "load-and-soak",
+                       "required":  true,
+                       "passed":  true,
+                       "started_at":  "2026-08-27T23:52:07.6831744Z",
+                       "duration_seconds":  75.754,
+                       "output_tail":  "Load gate passed. Reports:\n  C:\\Users\\Administrator\\Documents\\AI WORKS\\projects\\free-token-passport\\output\\load\\nonstream-20260828-075207.json\n  C:\\Users\\Administrator\\Documents\\AI WORKS\\projects\\free-token-passport\\output\\load\\sse-20260828-075240.json",
+                       "error":  null
+                   }
+               ],
+    "passed":  true,
+    "failed_stages":  [
+
+                      ]
+}

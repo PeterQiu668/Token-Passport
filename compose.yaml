@@ -1,0 +1,134 @@
+name: token-passport
+
+services:
+  postgres:
+    build:
+      context: .
+      dockerfile: db/Dockerfile
+    environment:
+      POSTGRES_DB: passport
+      POSTGRES_USER: passport
+      POSTGRES_PASSWORD: passport
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U passport -d passport"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - passport-postgres:/var/lib/postgresql/data
+
+  redis:
+    image: redis:8-alpine@sha256:becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - passport-redis:/data
+
+  mock-provider:
+    build:
+      context: .
+      dockerfile: services/mock-provider/Dockerfile
+    environment:
+      HTTP_ADDR: :8090
+      MOCK_SCENARIO_TOKEN: release0-mock-scenario-token-only
+    ports: ["127.0.0.1:${PASSPORT_MOCK_PORT:-18090}:8090"]
+
+  transport-adapter:
+    build:
+      context: .
+      dockerfile: services/transport-adapter/Dockerfile
+    environment:
+      HTTP_ADDR: :8083
+      PASSPORT_ENV: development
+      MOCK_PROVIDER_URL: http://mock-provider:8090
+      ALLOWED_PROVIDER_HOSTS: mock-provider:8090
+      CONTROL_API_URL: http://control-api:8081
+      INTERNAL_AUTH_TOKEN: ${TP_INTERNAL_SERVICE_TOKEN:?set TP_INTERNAL_SERVICE_TOKEN in .env}
+      DEV_MOCK_SCENARIOS_ENABLED: "true"
+      MOCK_SCENARIO_TOKEN: release0-mock-scenario-token-only
+      ALLOW_INSECURE_PROVIDER_HTTP: "true"
+    depends_on: [mock-provider, control-api]
+    ports: ["127.0.0.1:${PASSPORT_TRANSPORT_PORT:-18083}:8083"]
+
+  control-api:
+    build:
+      context: .
+      dockerfile: services/control-api/Dockerfile
+    env_file:
+      - path: .env.example
+        required: true
+      - path: .env
+        required: false
+    environment:
+      TP_CONTROL_ADDR: :8081
+      TP_MASTER_KEY_B64: ${TP_MASTER_KEY_B64:?set TP_MASTER_KEY_B64 in .env}
+      TP_RELAY_KEY_PEPPER_B64: ${TP_RELAY_KEY_PEPPER_B64:?set TP_RELAY_KEY_PEPPER_B64 in .env}
+      TP_INTERNAL_SERVICE_TOKEN: ${TP_INTERNAL_SERVICE_TOKEN:?set TP_INTERNAL_SERVICE_TOKEN in .env}
+      TP_DEMO_BOOTSTRAP: "true"
+      TP_MOCK_PROVIDER_URL: http://mock-provider:8090
+      TP_REDIS_PREFIX: tp:r0
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    ports: ["127.0.0.1:${PASSPORT_CONTROL_PORT:-18081}:8081"]
+
+  policy:
+    build:
+      context: .
+      dockerfile: services/policy/Dockerfile
+    environment:
+      POLICY_LISTEN_ADDRESS: :8082
+      CONTROL_API_URL: http://control-api:8081
+      TP_INTERNAL_SERVICE_TOKEN: ${TP_INTERNAL_SERVICE_TOKEN:?set TP_INTERNAL_SERVICE_TOKEN in .env}
+    depends_on: [control-api]
+    ports: ["127.0.0.1:${PASSPORT_POLICY_PORT:-18082}:8082"]
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    env_file:
+      - path: .env.example
+        required: true
+      - path: .env
+        required: false
+    environment:
+      GATEWAY_LISTEN_ADDRESS: :8080
+      PASSPORT_ENV: development
+      CONTROL_API_URL: http://control-api:8081
+      POLICY_API_URL: http://policy:8082
+      TRANSPORT_API_URL: http://transport-adapter:8083
+      TP_INTERNAL_SERVICE_TOKEN: ${TP_INTERNAL_SERVICE_TOKEN:?set TP_INTERNAL_SERVICE_TOKEN in .env}
+      GATEWAY_DEV_FAULTS_ENABLED: "true"
+      GATEWAY_DEV_FAULT_TOKEN: release0-gateway-fault-token-only
+      GATEWAY_DEV_MOCK_CAPABILITIES_ENABLED: "true"
+      PASSPORT_MOCK_PROVIDER_URL: http://mock-provider:8090
+      GATEWAY_MOCK_SCENARIO_TOKEN: release0-mock-scenario-token-only
+      TP_COUNTERFACTUAL_PRICING_VERSION: ${TP_COUNTERFACTUAL_PRICING_VERSION:-}
+      TP_COUNTERFACTUAL_INPUT_MICROUNITS_PER_MILLION: ${TP_COUNTERFACTUAL_INPUT_MICROUNITS_PER_MILLION:-}
+      TP_COUNTERFACTUAL_OUTPUT_MICROUNITS_PER_MILLION: ${TP_COUNTERFACTUAL_OUTPUT_MICROUNITS_PER_MILLION:-}
+    ports: ["127.0.0.1:${PASSPORT_GATEWAY_PORT:-18080}:8080"]
+    depends_on: [control-api, policy, transport-adapter]
+
+  web:
+    build:
+      context: ./apps/web
+    environment:
+      PASSPORT_ENV: ${PASSPORT_ENV:-development}
+      PASSPORT_WEB_DEV_BRIDGE_ENABLED: "true"
+      PASSPORT_WEB_SESSION_TTL_SECONDS: ${PASSPORT_WEB_SESSION_TTL_SECONDS:-28800}
+      PASSPORT_WEB_AUTH_USERS_B64: ${PASSPORT_WEB_AUTH_USERS_B64:-}
+      PASSPORT_GATEWAY_URL: http://gateway:8080
+      PASSPORT_CONTROL_URL: http://control-api:8081
+      PASSPORT_POLICY_URL: http://policy:8082
+      TP_INTERNAL_SERVICE_TOKEN: ${TP_INTERNAL_SERVICE_TOKEN:?set TP_INTERNAL_SERVICE_TOKEN in .env}
+    ports: ["127.0.0.1:${PASSPORT_WEB_PORT:-13000}:3000"]
+    depends_on: [gateway, policy, control-api]
+
+volumes:
+  passport-postgres:
+  passport-redis:

@@ -1,0 +1,57 @@
+﻿{
+    "schema_version":  "release0-restart-v1",
+    "started_at":  "2026-08-27T23:35:10.2293131Z",
+    "docker_project":  "token-passport",
+    "services":  [
+                     "postgres",
+                     "redis",
+                     "mock-provider",
+                     "control-api",
+                     "policy",
+                     "transport-adapter",
+                     "gateway"
+                 ],
+    "container_ids":  {
+                          "control-api":  "5540acaefc89",
+                          "gateway":  "32204d151340",
+                          "postgres":  "4e041a78e9b3",
+                          "policy":  "ee0b13c8ef0b",
+                          "transport-adapter":  "5d03e65c2171",
+                          "mock-provider":  "e9eaafd72f59",
+                          "redis":  "1b9c8ab5965f"
+                      },
+    "pre_restart_request_id":  "req_25e974cd83a17979b224cf1141d2402b",
+    "checks":  [
+                   {
+                       "name":  "container discovery",
+                       "passed":  true,
+                       "detail":  "Found all 7 required services"
+                   },
+                   {
+                       "name":  "temporary Relay Key",
+                       "passed":  true,
+                       "detail":  "Created a one-time test key without writing its secret to the report"
+                   },
+                   {
+                       "name":  "pre-restart receipt",
+                       "passed":  true,
+                       "detail":  "receipt=succeeded, cost=0"
+                   },
+                   {
+                       "name":  "container restart command",
+                       "passed":  true,
+                       "detail":  "Restarted 7 containers"
+                   },
+                   {
+                       "name":  "control-api HTTP health",
+                       "passed":  false,
+                       "detail":  "http://127.0.0.1:18081/healthz was not healthy within 180 seconds"
+                   }
+               ],
+    "violations":  [
+                       "control-api HTTP health: http://127.0.0.1:18081/healthz was not healthy within 180 seconds",
+                       "control-api did not become healthy."
+                   ],
+    "passed":  false,
+    "finished_at":  "2026-08-27T23:38:25.8665582Z"
+}

@@ -1,0 +1,11 @@
+﻿{
+    "schema_version":  "release0-redis-failclosed-v1",
+    "started_at":  "2026-08-27T18:36:28.9199362Z",
+    "response_status":  429,
+    "mock_rx_bytes_before":  17130976,
+    "mock_rx_bytes_after":  17130976,
+    "upstream_bytes_delta":  0,
+    "control_recovered":  true,
+    "passed":  true,
+    "finished_at":  "2026-08-27T18:36:38.0031848Z"
+}

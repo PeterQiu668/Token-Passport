@@ -1,0 +1,15 @@
+{
+  "request_id": "req_fixture_tool_001",
+  "tenant_id": "tenant_fixture",
+  "user_id": "user_fixture",
+  "ingress_protocol": "anthropic_messages",
+  "model_alias": "free-quick",
+  "blocks": [
+    {"role": "user", "type": "text", "text": "fixture tool request"},
+    {"role": "assistant", "type": "tool_call", "tool_call_id": "tool_001", "tool_name": "lookup", "arguments": {"query": "fixture"}},
+    {"role": "tool", "type": "tool_result", "tool_call_id": "tool_001", "content": {"result": "fixture"}}
+  ],
+  "tools": [{"name": "lookup", "description": "Fixture lookup", "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}],
+  "stream": true,
+  "policy": {"free_only": true, "max_cost_microunits": 0, "compatibility_mode": "strict", "deadline_ms": 30000, "max_attempts": 2, "training_allowed": false}
+}
