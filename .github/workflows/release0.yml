@@ -31,4 +31,4 @@ jobs:
         working-directory: apps/web
         run: npm test && npm run build
       - name: Compose configuration
-        run: docker compose -f compose.yaml -f infra/compose.hardened.yaml config --quiet
+        run: docker compose -f compose.yaml -f infra/compose.hardened.yaml config --no-env-resolution --no-interpolate --quiet
