@@ -1,0 +1,30 @@
+{
+  "id": "chatcmpl_fixture",
+  "choices": [
+    {
+      "message": {
+        "role": "assistant",
+        "content": "The current temperature is 28 C.",
+        "tool_calls": [
+          {
+            "id": "call_weather",
+            "type": "function",
+            "function": {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Shenzhen\"}"
+            }
+          }
+        ]
+      },
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 20,
+    "completion_tokens": 8,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 28
+  }
+}

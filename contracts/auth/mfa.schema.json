@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://token-passport.local/contracts/auth/mfa.schema.json",
+  "title": "MFAControlPlaneContract",
+  "type": "object",
+  "$defs": {
+    "purpose": {"enum": ["login", "sensitive"]},
+    "totpEnrollment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["factor_id", "secret", "otpauth_uri", "production_security"],
+      "properties": {
+        "factor_id": {"type": "string", "pattern": "^mfa_[A-Za-z0-9_-]+$"},
+        "secret": {"type": "string", "pattern": "^[A-Z2-7]{32}$", "writeOnly": true},
+        "otpauth_uri": {"type": "string", "pattern": "^otpauth://totp/"},
+        "production_security": {"const": "BLOCKED_KMS_MTLS"}
+      }
+    },
+    "challenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["challenge_token", "purpose", "expires_at"],
+      "properties": {
+        "challenge_token": {"type": "string", "pattern": "^mfac_[A-Za-z0-9_-]+$", "writeOnly": true},
+        "purpose": {"$ref": "#/$defs/purpose"},
+        "expires_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "verificationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["challenge_token"],
+      "properties": {
+        "challenge_token": {"type": "string", "pattern": "^mfac_[A-Za-z0-9_-]+$", "writeOnly": true},
+        "otp": {"type": "string", "pattern": "^[0-9]{6}$", "writeOnly": true},
+        "recovery_code": {"type": "string", "pattern": "^mfr_[A-Za-z0-9_-]+$", "writeOnly": true}
+      },
+      "oneOf": [
+        {"required": ["otp"], "not": {"required": ["recovery_code"]}},
+        {"required": ["recovery_code"], "not": {"required": ["otp"]}}
+      ]
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verification_token", "purpose", "mfa_verified_at", "expires_at"],
+      "properties": {
+        "verification_token": {"type": "string", "pattern": "^mfav_[A-Za-z0-9_-]+$", "writeOnly": true},
+        "purpose": {"$ref": "#/$defs/purpose"},
+        "mfa_verified_at": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "recoveryCodes": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^mfr_[A-Za-z0-9_-]+$", "writeOnly": true}
+    }
+  }
+}

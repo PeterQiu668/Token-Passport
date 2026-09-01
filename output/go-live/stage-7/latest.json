@@ -1,0 +1,47 @@
+{
+    "schema_version":  "token-passport-go-live-status-v1",
+    "stage":  7,
+    "checked_at":  "2026-09-01T02:41:42.0807938Z",
+    "status":  "BLOCKED",
+    "non_blocking_work":  "PASS",
+    "preflight":  {
+                      "nonstream":  "PASS",
+                      "nonstream_report":  "output/load/nonstream-20260901-103731.json",
+                      "nonstream_requests":  25,
+                      "nonstream_error_rate":  0,
+                      "nonstream_p95_ms":  69,
+                      "sse":  "PASS",
+                      "sse_report":  "output/load/sse-20260901-103930.json",
+                      "sse_requests":  10,
+                      "sse_error_rate":  0,
+                      "sse_p95_ms":  92,
+                      "docker_metrics":  "DISABLED_FUNCTIONAL_PREFLIGHT",
+                      "post_test_service_health":  "PASS"
+                  },
+    "diagnostic_failures_retained":  [
+                                         {
+                                             "report":  "output/load/nonstream-20260901-103227.json",
+                                             "finding":  "Docker Desktop stats sampling stalled Redis event loop; sampler disabled for functional preflight only"
+                                         },
+                                         {
+                                             "report":  "output/load/sse-20260901-103738.json",
+                                             "finding":  "Rapid reconnect loop correctly hit 300 RPM; quick SSE changed to one connection per client"
+                                         }
+                                     ],
+    "acceptance":  {
+                       "AC-043":  "BLOCKED",
+                       "AC-044":  "BLOCKED",
+                       "AC-045":  "BLOCKED",
+                       "AC-046":  "BLOCKED",
+                       "AC-090":  "BLOCKED",
+                       "AC-091":  "BLOCKED",
+                       "AC-092":  "BLOCKED"
+                   },
+    "blockers":  [
+                     "Host is limited to about 2 GiB, not the contractual 4 vCPU/8 GB environment",
+                     "500 RPS and 1000 SSE ten-minute production-build profiles not executed",
+                     "Two-hour 60 percent soak not executed",
+                     "Production load balancer, TLS/mTLS, KMS, multi-replica and HA paths are unavailable",
+                     "Quick mock SSE validates connection fan-out only, not ten-minute sustained streams"
+                 ]
+}

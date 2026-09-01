@@ -23,17 +23,68 @@ type Actor struct {
 }
 
 type Tenant struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	Mode      string    `json:"mode"`
-	CreatedAt time.Time `json:"created_at"`
+	ID         string     `json:"id"`
+	Name       string     `json:"name"`
+	Mode       string     `json:"mode"`
+	Status     string     `json:"status"`
+	Version    int64      `json:"version"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  time.Time  `json:"updated_at"`
+	DisabledAt *time.Time `json:"disabled_at,omitempty"`
 }
 
 type User struct {
-	ID          string    `json:"id"`
-	Email       string    `json:"email"`
-	DisplayName string    `json:"display_name"`
-	CreatedAt   time.Time `json:"created_at"`
+	ID          string     `json:"id"`
+	Email       string     `json:"email"`
+	DisplayName string     `json:"display_name"`
+	Status      string     `json:"status"`
+	Version     int64      `json:"version"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
+	DisabledAt  *time.Time `json:"disabled_at,omitempty"`
+}
+
+type Membership struct {
+	TenantID       string     `json:"tenant_id"`
+	UserID         string     `json:"user_id"`
+	Role           Role       `json:"role"`
+	Status         string     `json:"status"`
+	MFARequired    bool       `json:"mfa_required"`
+	Version        int64      `json:"version"`
+	SessionVersion int64      `json:"-"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
+	DisabledAt     *time.Time `json:"disabled_at,omitempty"`
+	RemovedAt      *time.Time `json:"removed_at,omitempty"`
+}
+
+type Invitation struct {
+	ID         string     `json:"id"`
+	TenantID   string     `json:"tenant_id"`
+	Email      string     `json:"email"`
+	Role       Role       `json:"role"`
+	Status     string     `json:"status"`
+	ExpiresAt  time.Time  `json:"expires_at"`
+	CreatedAt  time.Time  `json:"created_at"`
+	AcceptedAt *time.Time `json:"accepted_at,omitempty"`
+	RevokedAt  *time.Time `json:"revoked_at,omitempty"`
+	Digest     []byte     `json:"-"`
+}
+
+type IdentityAuditEvent struct {
+	ID           string    `json:"id"`
+	TenantID     string    `json:"tenant_id"`
+	ActorUserID  string    `json:"actor_user_id"`
+	ActorRole    Role      `json:"actor_role"`
+	Action       string    `json:"action"`
+	ResourceType string    `json:"resource_type"`
+	ResourceID   string    `json:"resource_id"`
+	Reason       string    `json:"reason"`
+	BeforeHash   string    `json:"before_hash"`
+	AfterHash    string    `json:"after_hash"`
+	PreviousHash string    `json:"previous_hash"`
+	EventHash    string    `json:"event_hash"`
+	CreatedAt    time.Time `json:"created_at"`
 }
 
 type RelayKeyRecord struct {

@@ -1,0 +1,44 @@
+openapi: 3.1.0
+info:
+  title: Token Passport MFA API Fragment
+  version: 1.0.0
+  description: Stage 4 foundation. Production is BLOCKED until KMS/Vault and mTLS gates close.
+paths:
+  /api/mfa/totp/enroll:
+    post:
+      operationId: beginTOTPEnrollment
+      responses:
+        '201': {description: Pending encrypted TOTP factor; seed returned once}
+        '409': {description: Active or pending factor already exists}
+  /api/mfa/totp/confirm:
+    post:
+      operationId: confirmTOTPEnrollment
+      responses:
+        '200': {description: Factor activated and recovery codes returned once}
+        '401': {description: Invalid or replayed OTP}
+  /api/mfa/challenges:
+    post:
+      operationId: createMFAChallenge
+      responses:
+        '201': {description: Opaque challenge returned once; only its digest is stored}
+  /api/mfa/verify:
+    post:
+      operationId: verifyMFAChallenge
+      responses:
+        '200': {description: Recent-verification token returned once; only its digest is stored}
+        '401': {description: Invalid, expired, blocked or replayed proof}
+  /api/mfa/status:
+    get:
+      operationId: getMFAStatus
+      responses:
+        '200': {description: Secret-free factor status}
+components:
+  securitySchemes:
+    controlSession:
+      type: http
+      scheme: bearer
+  schemas:
+    MFAContract:
+      $ref: ./mfa.schema.json
+security:
+  - controlSession: []

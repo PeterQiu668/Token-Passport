@@ -33,3 +33,5 @@ for (const fixture of await jsonFiles(fixtureDir)) {
   }
 }
 console.log("Validated Release 0 fixture invariants.");
+
+await import("./validate-go-live-contracts.mjs");

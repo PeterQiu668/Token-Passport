@@ -1,0 +1,29 @@
+{
+  "schema_version": "token-passport-go-live-status-v1",
+  "stage": 8,
+  "checked_at": "2026-09-01T02:42:56.508Z",
+  "status": "BLOCKED",
+  "non_blocked_implementation_status": "PASS",
+  "acceptance": {
+    "AC-093": "BLOCKED",
+    "AC-094": "BLOCKED",
+    "AC-095": "BLOCKED",
+    "AC-096": "BLOCKED",
+    "AC-097": "BLOCKED"
+  },
+  "previous_stages": {
+    "stage_0": "BLOCKED",
+    "stage_1": "BLOCKED",
+    "stage_2": "PASS",
+    "stage_3": "BLOCKED",
+    "stage_4": "BLOCKED",
+    "stage_5": "BLOCKED",
+    "stage_6": "BLOCKED",
+    "stage_7": "BLOCKED"
+  },
+  "legal_signoff_status": "BLOCKED",
+  "real_provider_authorization_status": "BLOCKED",
+  "production_canary_status": "BLOCKED",
+  "repository_secret_scan_status": "PASS",
+  "no_public_saas_claim": true
+}

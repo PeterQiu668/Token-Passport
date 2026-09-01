@@ -4,7 +4,9 @@ import { extname, join, normalize } from "node:path";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
+  ControlWebSessionStore,
   WebSessionStore,
+  csrfCookie,
   hashPassword,
   parseAuthUsers,
   parseCookies,
@@ -24,7 +26,16 @@ const production = process.env.PASSPORT_ENV === "production";
 const ttlSeconds = Math.min(7 * 24 * 60 * 60, Math.max(1, Number(process.env.PASSPORT_WEB_SESSION_TTL_SECONDS || 28_800)));
 const authUsers = parseAuthUsers(process.env.PASSPORT_WEB_AUTH_USERS_B64 || "");
 const usersByEmail = new Map(authUsers.map((user) => [user.email, user]));
-const sessions = new WebSessionStore({ ttlMs: ttlSeconds * 1000 });
+const usersByID = new Map(authUsers.map((user) => [user.user_id, user]));
+const sessionBackend = process.env.PASSPORT_WEB_SESSION_BACKEND || "control";
+const allowMemorySessions = process.env.PASSPORT_WEB_ALLOW_MEMORY_SESSIONS === "true";
+if (!new Set(["control", "memory"]).has(sessionBackend)) throw new Error("PASSPORT_WEB_SESSION_BACKEND must be control or memory");
+if (sessionBackend === "memory" && (production || !allowMemorySessions)) {
+  throw new Error("memory sessions require an explicit development-only opt-in");
+}
+const sessions = sessionBackend === "control"
+  ? new ControlWebSessionStore({ controlURL, internalToken, ttlSeconds })
+  : new WebSessionStore({ ttlMs: ttlSeconds * 1000 });
 const dummyPasswordHash = hashPassword("not-a-real-user-password");
 const relayStates = new Map();
 const loginAttempts = new Map();
@@ -81,16 +92,29 @@ function sameOrigin(request) {
   return origin === `${protocol}://${request.headers.host}`;
 }
 
-function cookieToken(request) {
-  return parseCookies(request.headers.cookie).get("tp_session") || "";
+function cookieTokens(request) {
+  const cookies = parseCookies(request.headers.cookie);
+  return { session: cookies.get("tp_session") || "", csrf: cookies.get("tp_csrf") || "" };
 }
 
-function currentSession(request) {
-  return sessions.read(cookieToken(request));
+function clearSessionCookies() {
+  return [
+    sessionCookie("", { secure: production, maxAge: 0 }),
+    csrfCookie("", { secure: production, maxAge: 0 }),
+  ];
 }
 
-function requireSession(request) {
-  const session = currentSession(request);
+async function currentSession(request) {
+  const tokens = cookieTokens(request);
+  const session = await sessions.read(tokens.session, tokens.csrf);
+  if (!session) return null;
+  const user = usersByID.get(session.identity.user_id);
+  session.identity = Object.freeze({ ...session.identity, ...(user ? { email: user.email, display_name: user.display_name } : {}) });
+  return session;
+}
+
+async function requireSession(request) {
+  const session = await currentSession(request);
   if (!session) throw new BridgeError(401, "请先登录或重新登录");
   return session;
 }
@@ -136,20 +160,11 @@ async function issueControlSession(identity) {
   });
 }
 
-async function controlRequest(session, path, init = {}, retry = true) {
-  try {
-    return await fetchJSON(`${controlURL}${path}`, {
-      ...init,
-      headers: { "content-type": "application/json", authorization: `Bearer ${session.controlToken}`, ...init.headers },
-    });
-  } catch (error) {
-    if (retry && error instanceof BridgeError && error.status === 401) {
-      const refreshed = await issueControlSession(session.identity);
-      session.controlToken = refreshed.token;
-      return controlRequest(session, path, init, false);
-    }
-    throw error;
-  }
+async function controlRequest(session, path, init = {}) {
+  return fetchJSON(`${controlURL}${path}`, {
+    ...init,
+    headers: { "content-type": "application/json", authorization: `Bearer ${session.controlToken}`, ...init.headers },
+  });
 }
 
 async function revokeRelayKey(session) {
@@ -335,9 +350,9 @@ const adminResources = new Map([
 async function handleAuth(request, response, requestURL) {
   const pathname = requestURL.pathname;
   if (pathname === "/auth/session" && request.method === "GET") {
-    const session = currentSession(request);
+    const session = await currentSession(request);
     if (!session) {
-      sendJSON(response, 200, { authenticated: false, configured: authUsers.length > 0 }, { "set-cookie": sessionCookie("", { secure: production, maxAge: 0 }) });
+      sendJSON(response, 200, { authenticated: false, configured: authUsers.length > 0 }, { "set-cookie": clearSessionCookies() });
       return;
     }
     sendJSON(response, 200, { authenticated: true, configured: true, identity: session.identity, csrf_token: session.csrfToken, expires_at: new Date(session.expiresAt).toISOString() });
@@ -358,20 +373,35 @@ async function handleAuth(request, response, requestURL) {
     checkLoginRate(request, email, true);
     const upstream = await issueControlSession(user);
     const identity = { ...upstream.identity, email: user.email, display_name: user.display_name };
-    const created = sessions.create(identity, upstream.token);
+    const created = await sessions.create(identity, upstream.token);
     sendJSON(response, 200, { authenticated: true, identity, csrf_token: created.session.csrfToken, expires_at: new Date(created.session.expiresAt).toISOString() }, {
-      "set-cookie": sessionCookie(created.token, { secure: production, maxAge: ttlSeconds }),
+      "set-cookie": [
+        sessionCookie(created.token, { secure: production, maxAge: ttlSeconds }),
+        csrfCookie(created.session.csrfToken, { secure: production, maxAge: ttlSeconds }),
+      ],
     });
     return;
   }
 
   if (pathname === "/auth/logout" && request.method === "POST") {
     if (!sameOrigin(request)) throw new BridgeError(403, "来源校验失败");
-    const session = requireSession(request);
+    const session = await requireSession(request);
     requireCSRF(request, session);
     try { await revokeRelayKey(session); } catch {}
-    sessions.delete(cookieToken(request));
-    sendJSON(response, 200, { authenticated: false }, { "set-cookie": sessionCookie("", { secure: production, maxAge: 0 }) });
+    await sessions.delete(cookieTokens(request).session);
+    sendJSON(response, 200, { authenticated: false }, { "set-cookie": clearSessionCookies() });
+    return;
+  }
+
+  const invitation = pathname.match(/^\/auth\/invitations\/([^/]+)\/accept$/);
+  if (invitation && request.method === "POST") {
+    if (!sameOrigin(request)) throw new BridgeError(403, "来源校验失败");
+    const token = decodeURIComponent(invitation[1]);
+    if (!token || token.length > 512) throw new BridgeError(400, "邀请令牌无效");
+    const input = await readJSON(request);
+    sendJSON(response, 200, await fetchJSON(`${controlURL}/api/invitations/${encodeURIComponent(token)}/accept`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input),
+    }));
     return;
   }
 
@@ -383,7 +413,7 @@ async function handleBridge(request, response, requestURL) {
   if (!bridgeEnabled) throw new BridgeError(404, "开发桥接未启用");
   if (requestURL.searchParams.has("role")) throw new BridgeError(400, "客户端角色参数已禁用");
   if (!sameOrigin(request)) throw new BridgeError(403, "来源校验失败");
-  const session = requireSession(request);
+  const session = await requireSession(request);
   requireCSRF(request, session);
 
   if (pathname === "/dev/status" && request.method === "GET") {
@@ -403,6 +433,13 @@ async function handleBridge(request, response, requestURL) {
     if (!upstreamPath) throw new BridgeError(404, "管理资源不存在");
     const payload = await controlRequest(session, upstreamPath);
     sendJSON(response, 200, { source: "live", resource, role: session.identity.role, identity: session.identity, tenant_id: payload.tenant_id, data: Array.isArray(payload.data) ? payload.data : [] });
+    return;
+  }
+
+  if ((pathname === "/api/tenants" || pathname.startsWith("/api/tenants/")) && ["GET", "POST", "PATCH", "DELETE"].includes(request.method)) {
+    const init = { method: request.method };
+    if (!["GET", "HEAD"].includes(request.method)) init.body = JSON.stringify(await readJSON(request));
+    sendJSON(response, request.method === "POST" ? 201 : 200, await controlRequest(session, `${pathname}${requestURL.search}`, init));
     return;
   }
 

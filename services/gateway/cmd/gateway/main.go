@@ -19,10 +19,12 @@ func main() {
 		logger.Error("invalid gateway configuration", "error", err.Error())
 		os.Exit(2)
 	}
+	gatewayServer := gateway.NewServer(cfg, nil, logger)
+	defer gatewayServer.Close()
 
 	httpServer := &http.Server{
 		Addr:              cfg.ListenAddress,
-		Handler:           gateway.NewServer(cfg, nil, logger).Handler(),
+		Handler:           gatewayServer.Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       90 * time.Second,
 		MaxHeaderBytes:    1 << 20,

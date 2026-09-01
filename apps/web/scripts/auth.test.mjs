@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  ControlWebSessionStore,
   WebSessionStore,
+  csrfCookie,
   hashPassword,
   parseAuthUsers,
   parseCookies,
@@ -47,7 +49,42 @@ test("cookie and CSRF helpers enforce browser boundaries", () => {
   assert.match(cookie, /HttpOnly/);
   assert.match(cookie, /SameSite=Lax/);
   assert.match(cookie, /Secure/);
+  const csrf = csrfCookie("csrf-token", { secure: true, maxAge: 60 });
+  assert.doesNotMatch(csrf, /HttpOnly/);
+  assert.match(csrf, /SameSite=Strict/);
+  assert.match(csrf, /Secure/);
   assert.equal(parseCookies("a=1; tp_session=opaque-token").get("tp_session"), "opaque-token");
   assert.equal(requiresCSRF("POST"), true);
   assert.equal(requiresCSRF("GET"), false);
+});
+
+test("control sessions keep opaque tokens in bounded JSON bodies and bind CSRF", async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, body: JSON.parse(init.body) });
+    if (url.endsWith("/internal/v1/web-sessions")) {
+      return new Response(JSON.stringify({ session_token: "tpws_session", identity: { tenant_id: "t", user_id: "u", role: "owner" }, expires_at: "2026-09-01T00:00:00Z" }), { status: 201 });
+    }
+    if (url.endsWith("/resolve")) {
+      return new Response(JSON.stringify({ identity: { tenant_id: "t", user_id: "u", role: "owner" }, control_token: "control-secret", expires_at: "2026-09-01T00:00:00Z" }), { status: 200 });
+    }
+    return new Response(null, { status: 204 });
+  };
+  const store = new ControlWebSessionStore({
+    controlURL: "http://control.test",
+    internalToken: "internal-secret",
+    ttlSeconds: 3600,
+    fetchImpl,
+  });
+  const created = await store.create({ tenant_id: "t", user_id: "u", role: "owner" }, "control-secret");
+  const resolved = await store.read(created.token, created.session.csrfToken);
+  await store.delete(created.token);
+
+  assert.equal(resolved.controlToken, "control-secret");
+  assert.equal(calls.length, 3);
+  assert.equal(calls[1].url, "http://control.test/internal/v1/web-sessions/resolve");
+  assert.equal(calls[2].url, "http://control.test/internal/v1/web-sessions/revoke");
+  assert.equal(calls.some((call) => call.url.includes(created.token)), false);
+  assert.equal(calls[1].body.session_token, created.token);
+  assert.equal(calls[1].body.csrf_token, created.session.csrfToken);
 });

@@ -103,6 +103,9 @@ services:
       POLICY_API_URL: http://policy:8082
       TRANSPORT_API_URL: http://transport-adapter:8083
       TP_INTERNAL_SERVICE_TOKEN: ${TP_INTERNAL_SERVICE_TOKEN:?set TP_INTERNAL_SERVICE_TOKEN in .env}
+      PASSPORT_REDIS_ADDR: redis:6379
+      PASSPORT_REDIS_PASSWORD: ${PASSPORT_REDIS_PASSWORD:-}
+      GATEWAY_RATE_LIMIT_ENABLED: "true"
       GATEWAY_DEV_FAULTS_ENABLED: "true"
       GATEWAY_DEV_FAULT_TOKEN: release0-gateway-fault-token-only
       GATEWAY_DEV_MOCK_CAPABILITIES_ENABLED: "true"
@@ -112,7 +115,11 @@ services:
       TP_COUNTERFACTUAL_INPUT_MICROUNITS_PER_MILLION: ${TP_COUNTERFACTUAL_INPUT_MICROUNITS_PER_MILLION:-}
       TP_COUNTERFACTUAL_OUTPUT_MICROUNITS_PER_MILLION: ${TP_COUNTERFACTUAL_OUTPUT_MICROUNITS_PER_MILLION:-}
     ports: ["127.0.0.1:${PASSPORT_GATEWAY_PORT:-18080}:8080"]
-    depends_on: [control-api, policy, transport-adapter]
+    depends_on:
+      redis: {condition: service_healthy}
+      control-api: {condition: service_started}
+      policy: {condition: service_started}
+      transport-adapter: {condition: service_started}
 
   web:
     build:
@@ -120,6 +127,7 @@ services:
     environment:
       PASSPORT_ENV: ${PASSPORT_ENV:-development}
       PASSPORT_WEB_DEV_BRIDGE_ENABLED: "true"
+      PASSPORT_WEB_SESSION_BACKEND: control
       PASSPORT_WEB_SESSION_TTL_SECONDS: ${PASSPORT_WEB_SESSION_TTL_SECONDS:-28800}
       PASSPORT_WEB_AUTH_USERS_B64: ${PASSPORT_WEB_AUTH_USERS_B64:-}
       PASSPORT_GATEWAY_URL: http://gateway:8080

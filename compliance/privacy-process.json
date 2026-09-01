@@ -1,0 +1,13 @@
+{
+  "schema_version": "privacy-process-v1",
+  "processes": {
+    "inventory": ["classify data by tenant, user, provider connection, receipt, audit and support record", "record purpose, storage system, owner and retention rule"],
+    "export": ["authenticate requester and require recent MFA", "scope export to one tenant and requester authority", "generate encrypted expiring package", "record export audit event"],
+    "deletion": ["authenticate requester and confirm tenant authority", "revoke sessions and relay keys", "delete or irreversibly anonymize eligible data", "record deletion proof without retaining deleted content"],
+    "retention": ["apply category-specific retention schedule", "expire temporary exports and request bodies", "verify scheduled deletion and exception queue"],
+    "legal_hold": ["require documented authority, scope and expiry", "isolate held records from ordinary deletion", "audit hold creation, review and release"],
+    "audit": ["preserve actor, tenant, action, reason and timestamp", "exclude secrets and request content", "restrict audit export by role and MFA"],
+    "security_contact": ["publish monitored security and privacy contact", "triage identity, deletion and incident requests", "track response deadline and escalation owner"]
+  },
+  "test_tenant_rehearsal_executed": false
+}

@@ -1,0 +1,41 @@
+apiVersion: passport.workbuddy.local/v1alpha1
+kind: ServiceMTLSPolicy
+metadata:
+  name: passport-internal-services
+spec:
+  mode: production
+  minimumTLSVersion: TLS1.2
+  requireClientCertificate: true
+  verifyClientCertificateChain: true
+  verifyServerName: true
+  sharedTokenFallback: forbidden
+  plaintextInternalHTTP: forbidden
+  trustBundleReference: REPLACE_WITH_NON_SECRET_TRUST_BUNDLE_REFERENCE
+  certificateIssuerReference: REPLACE_WITH_NON_SECRET_ISSUER_REFERENCE
+  certificateLifetime: 24h
+  renewalBefore: 6h
+  revocationMode: fail-closed
+  identities:
+    gateway: spiffe://REPLACE_WITH_TRUST_DOMAIN/ns/passport/sa/gateway
+    policy: spiffe://REPLACE_WITH_TRUST_DOMAIN/ns/passport/sa/policy
+    control-api: spiffe://REPLACE_WITH_TRUST_DOMAIN/ns/passport/sa/control-api
+    transport-adapter: spiffe://REPLACE_WITH_TRUST_DOMAIN/ns/passport/sa/transport-adapter
+    web: spiffe://REPLACE_WITH_TRUST_DOMAIN/ns/passport/sa/web
+  authorization:
+    - source: gateway
+      destinations: [policy, control-api, transport-adapter]
+    - source: policy
+      destinations: [control-api]
+    - source: transport-adapter
+      destinations: [control-api]
+    - source: web
+      destinations: [gateway, policy, control-api]
+    - source: control-api
+      destinations: []
+  deniedScenarios:
+    - missing-client-certificate
+    - untrusted-client-certificate
+    - expired-client-certificate
+    - wrong-service-identity
+    - revoked-client-certificate
+    - authorization-edge-not-declared

@@ -1,0 +1,40 @@
+{
+  "schema_version": "token-passport-stage2-acceptance-v1",
+  "stage": 2,
+  "acceptance": [
+    {
+      "id": "AC-069",
+      "title": "Redis multi-dimensional atomic admission",
+      "required_tests": [
+        "TestStage2SixLayerAtomicRateLimitsIntegration",
+        "TestStage2SixLayerConcurrencyLeaseReleaseIntegration",
+        "TestStage2RedisFailureFailsClosedIntegration"
+      ],
+      "scopes": ["tenant", "user", "relay_key", "ip", "alias", "connection"]
+    },
+    {
+      "id": "AC-070",
+      "title": "Strictest effective rule and explainable 429",
+      "required_tests": ["TestStage2StrictestRuleAnd429Integration"],
+      "required_response": ["HTTP 429", "Retry-After", "X-RateLimit-Policy", "X-RateLimit-Scope"]
+    },
+    {
+      "id": "AC-071",
+      "title": "Bounded concurrency, request size, and cancellation",
+      "required_tests": [
+        "TestStage2SixLayerConcurrencyLeaseReleaseIntegration",
+        "TestStage2SSEClientCancelReleasesRedisLeasesIntegration",
+        "TestStage2RequestBody413Integration"
+      ]
+    }
+  ],
+  "security": {
+    "forbidden_evidence": ["provider credentials", "relay key plaintext", "authorization headers", "cookies"],
+    "redis_binding": "127.0.0.1 only",
+    "redis_data": "ephemeral acceptance data"
+  },
+  "excluded": {
+    "stage": 7,
+    "items": ["4 vCPU / 8 GB capacity curves", "500 RPS 10-minute load", "1000 SSE 10-minute load", "two-hour soak"]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "status": "BLOCKED",
+  "checklist_status": "PASS",
+  "test_tenant_rehearsal_status": "BLOCKED",
+  "missing_processes": [],
+  "reason": "REAL_TEST_TENANT_REHEARSAL_NOT_EXECUTED"
+}

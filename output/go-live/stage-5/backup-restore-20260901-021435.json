@@ -1,0 +1,42 @@
+﻿{
+    "schema_version":  "stage5-postgres-backup-restore-v1",
+    "status":  "PASS",
+    "scope":  "local_non_production_isolated_restore",
+    "started_at":  "2026-09-01T02:14:35.6821806+00:00",
+    "finished_at":  "2026-09-01T02:15:22.5963518+00:00",
+    "source_database":  "passport",
+    "isolated_database":  "passport_restore_20260901021435",
+    "isolated_database_retained":  false,
+    "backup":  {
+                   "file":  "stage5-20260901-021435.dump",
+                   "bytes":  20527476,
+                   "sha256":  "920e422e323d1e5b22da3a9d9ed51c3b6a4f1bb0b97bfd35e644c0b37a128ed0",
+                   "format":  "custom",
+                   "encrypted":  false,
+                   "encryption_status":  "BLOCKED_PRODUCTION_KMS_OR_BACKUP_ENCRYPTION_NOT_CONFIGURED"
+               },
+    "verification":  {
+                         "row_count_match":  true,
+                         "fingerprint_match":  true,
+                         "source_table_count":  20,
+                         "restored_table_count":  20,
+                         "source_total_rows":  159396,
+                         "restored_total_rows":  159396,
+                         "source_manifest_sha256":  "af343fe17db8ba3e6baa35a5f6be2bb8a20b452bff945935648755696caa103f",
+                         "restored_manifest_sha256":  "af343fe17db8ba3e6baa35a5f6be2bb8a20b452bff945935648755696caa103f"
+                     },
+    "timing":  {
+                   "observed_rpo_seconds":  4.917,
+                   "observed_rto_seconds":  31.251,
+                   "rpo_target_seconds":  900,
+                   "rto_target_seconds":  3600,
+                   "rpo_is_local_proxy":  true,
+                   "production_rpo_status":  "BLOCKED_NO_PITR_OR_PRODUCTION_BACKUP_SCHEDULE",
+                   "production_rto_status":  "BLOCKED_NO_PRODUCTION_HA_RECOVERY_EXERCISE"
+               },
+    "safety":  {
+                   "production":  false,
+                   "volume_deleted":  false,
+                   "credentials_recorded":  false
+               }
+}

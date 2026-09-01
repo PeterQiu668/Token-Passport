@@ -98,6 +98,10 @@ func NewPersistentStore(ctx context.Context, cfg PersistentStoreConfig) (*Persis
 		store.Close()
 		return nil, err
 	}
+	if err := store.ensureIdentitySchema(ctx); err != nil {
+		store.Close()
+		return nil, err
+	}
 	loaded, err := store.load(ctx)
 	if err != nil {
 		store.Close()
@@ -108,6 +112,14 @@ func NewPersistentStore(ctx context.Context, cfg PersistentStoreConfig) (*Persis
 			store.Close()
 			return nil, err
 		}
+	}
+	if err := store.ensureIdentityBootstrap(ctx); err != nil {
+		store.Close()
+		return nil, err
+	}
+	if err := store.loadIdentity(ctx); err != nil {
+		store.Close()
+		return nil, err
 	}
 	if err := store.initializeRedis(ctx); err != nil {
 		store.Close()
@@ -303,6 +315,54 @@ func cloneDurableMap[K comparable, V any](source map[K]V) map[K]V {
 }
 
 func (s *PersistentStore) restoreCore(core durableCore) {
+	// Gob leaves newly added fields at their zero values. Normalize legacy
+	// snapshots before they are used to seed rows constrained by newer schemas.
+	defaults := s.captureCore()
+	if core.Bootstrap.Tenant.ID == "" {
+		core.Bootstrap.Tenant = defaults.Bootstrap.Tenant
+	} else {
+		if core.Bootstrap.Tenant.Status == "" {
+			core.Bootstrap.Tenant.Status = "active"
+		}
+		if core.Bootstrap.Tenant.Version < 1 {
+			core.Bootstrap.Tenant.Version = 1
+		}
+		if core.Bootstrap.Tenant.UpdatedAt.IsZero() {
+			core.Bootstrap.Tenant.UpdatedAt = core.Bootstrap.Tenant.CreatedAt
+		}
+	}
+	normalizedUsers := make(map[Role]User, len(defaults.Bootstrap.Users))
+	for role, fallback := range defaults.Bootstrap.Users {
+		user, ok := core.Bootstrap.Users[role]
+		if !ok || user.ID == "" {
+			normalizedUsers[role] = fallback
+			continue
+		}
+		if user.Status == "" {
+			user.Status = "active"
+		}
+		if user.Version < 1 {
+			user.Version = 1
+		}
+		if user.UpdatedAt.IsZero() {
+			user.UpdatedAt = user.CreatedAt
+		}
+		normalizedUsers[role] = user
+	}
+	core.Bootstrap.Users = normalizedUsers
+	if core.RelayKeys == nil {
+		core.RelayKeys = make(map[string]RelayKeyRecord)
+	}
+	if core.RelayByDigest == nil {
+		core.RelayByDigest = make(map[string]string)
+	}
+	if core.Connections == nil {
+		core.Connections = make(map[string]Connection)
+	}
+	if core.Providers == nil {
+		core.Providers = make(map[string]string)
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.bootstrap = core.Bootstrap

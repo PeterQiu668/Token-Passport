@@ -1,0 +1,38 @@
+﻿{
+    "schema_version":  "stage5-acceptance-v1",
+    "generated_at":  "2026-09-01T02:17:53.2172356+00:00",
+    "stage":  5,
+    "status":  "BLOCKED",
+    "non_blocking_work":  "PASS",
+    "acceptance":  {
+                       "AC-082":  {
+                                      "status":  "BLOCKED",
+                                      "reason":  "No production-like PostgreSQL primary/standby automatic failover environment.",
+                                      "local_evidence":  "Backup/restore and migration-lock tooling only; no HA failover claim."
+                                  },
+                       "AC-083":  {
+                                      "status":  "BLOCKED",
+                                      "reason":  "Local Redis is single-node; automatic failover and PostgreSQL ledger reconciliation were not exercised.",
+                                      "local_evidence":  "AOF=yes, appendfsync=everysec, fail_closed=True."
+                                  },
+                       "AC-084":  {
+                                      "status":  "BLOCKED",
+                                      "reason":  "Local restore passed, but production encryption, PITR, backup schedule, and production RPO/RTO are unavailable.",
+                                      "local_evidence":  "rows=159396, tables=20, rpo_proxy_seconds=4.917, restore_seconds=31.251."
+                                  },
+                       "AC-085":  {
+                                      "status":  "BLOCKED",
+                                      "reason":  "Three-replica topology is defined but not deployed; rolling scale and pool saturation were not exercised.",
+                                      "local_evidence":  "Static topology and pool budget checks passed."
+                                  }
+                   },
+    "evidence":  {
+                     "configuration":  "configuration-20260901-020519.json",
+                     "backup_restore":  "backup-restore-20260901-021435.json",
+                     "redis":  "redis-reliability-20260901-021527.json",
+                     "raw_database_dump_retained":  false,
+                     "credentials_recorded":  false,
+                     "volume_deleted":  false,
+                     "production_changed":  false
+                 }
+}

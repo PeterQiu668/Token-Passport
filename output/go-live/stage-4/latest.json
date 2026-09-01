@@ -1,0 +1,48 @@
+﻿{
+    "schema_version":  "token-passport-go-live-status-v1",
+    "stage":  4,
+    "checked_at":  "2026-09-01T02:31:05.1277611Z",
+    "status":  "BLOCKED",
+    "non_blocking_work":  "PASS",
+    "foundation":  {
+                       "rfc6238_totp":  "PASS",
+                       "encrypted_seed":  "PASS_LOCAL_ONLY",
+                       "hashed_recovery_codes":  "PASS",
+                       "replay_protection":  "PASS",
+                       "five_attempt_enrollment_lock":  "PASS",
+                       "central_openapi_mfa_routes":  "PASS",
+                       "postgres_migration_replay":  "PASS",
+                       "security_contract_tests":  "PASS_12_OF_12",
+                       "live_local_security":  "PASS_2_OF_2",
+                       "stage4_static":  "PASS_WITH_PRODUCTION_GAPS",
+                       "runtime_images_pinned":  "PASS"
+                   },
+    "acceptance":  {
+                       "AC-068":  "BLOCKED",
+                       "AC-078":  "BLOCKED",
+                       "AC-079":  "BLOCKED",
+                       "AC-080":  "BLOCKED",
+                       "AC-081":  "BLOCKED"
+                   },
+    "findings":  [
+                     {
+                         "id":  "CFG-001",
+                         "severity":  "HIGH",
+                         "status":  "OPEN",
+                         "reason":  "Development Compose is not production deployment evidence"
+                     },
+                     {
+                         "id":  "IMG-002",
+                         "severity":  "MEDIUM",
+                         "status":  "MITIGATED_WITH_RUNTIME_EVIDENCE",
+                         "reason":  "Database Dockerfile has no explicit USER, but live PostgreSQL PID 1 and worker processes run as postgres"
+                     }
+                 ],
+    "blockers":  [
+                     "No production KMS/Vault envelope encryption and deny-path audit",
+                     "No production KEK/DEK rotation rehearsal",
+                     "No issued mTLS workload identities and negative certificate matrix",
+                     "No deployed HTTPS edge capture, SAST/dependency/container/IaC scanner summary, or penetration test",
+                     "Development Compose is intentionally insecure and cannot be promoted to production"
+                 ]
+}

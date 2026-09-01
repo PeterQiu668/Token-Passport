@@ -22,6 +22,36 @@ export interface CatalogEntry {
   availability: Availability;
 }
 
+export interface TenantRecord {
+  id: string;
+  name: string;
+  status: "active" | "disabled";
+  version: number;
+  member_count?: number;
+  allowed_domain?: string | null;
+}
+
+export interface TenantMember {
+  tenant_id: string;
+  user_id: string;
+  display_name?: string;
+  email?: string;
+  role: Role;
+  status: "invited" | "active" | "disabled" | "removed";
+  mfa_required?: boolean;
+  mfa_status?: string;
+  version: number;
+}
+
+export interface TenantInvitation {
+  id: string;
+  tenant_id: string;
+  email: string;
+  role: Exclude<Role, "platform_ops">;
+  status: "pending" | "accepted" | "revoked" | "expired";
+  expires_at: string;
+}
+
 export interface PolicyReason { code: string; message: string }
 export interface PolicyCandidate {
   id: string;
@@ -77,4 +107,13 @@ export interface ApiClient {
   listReceipts(): Promise<{ data: RuntimeReceipt[] }>;
   chat(message: string, scenario: ScenarioId): Promise<CopilotReply>;
   confirmProposal(id: string): Promise<{ confirmed: boolean; executed: false; reason: string }>;
+  listTenants(): Promise<{ data?: TenantRecord[]; tenants?: TenantRecord[] }>;
+  createTenant(input: Record<string, unknown>): Promise<Record<string, unknown>>;
+  updateTenant(tenantId: string, input: Record<string, unknown>): Promise<Record<string, unknown>>;
+  listTenantMembers(tenantId: string): Promise<{ data?: TenantMember[]; members?: TenantMember[] }>;
+  updateTenantMember(tenantId: string, userId: string, input: Record<string, unknown>): Promise<Record<string, unknown>>;
+  removeTenantMember(tenantId: string, userId: string, input: Record<string, unknown>): Promise<void | Record<string, unknown>>;
+  listTenantInvitations(tenantId: string): Promise<{ data?: TenantInvitation[]; invitations?: TenantInvitation[] }>;
+  createTenantInvitation(tenantId: string, input: Record<string, unknown>): Promise<Record<string, unknown>>;
+  revokeTenantInvitation(tenantId: string, invitationId: string, input: Record<string, unknown>): Promise<void | Record<string, unknown>>;
 }

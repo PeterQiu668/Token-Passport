@@ -21,6 +21,7 @@ type Server struct {
 	internal *internalClient
 	logger   *slog.Logger
 	mux      *http.ServeMux
+	limiter  admissionLimiter
 }
 
 func NewServer(cfg Config, httpClient *http.Client, logger *slog.Logger) *Server {
@@ -35,6 +36,9 @@ func NewServer(cfg Config, httpClient *http.Client, logger *slog.Logger) *Server
 		internal: &internalClient{httpClient: httpClient, controlURL: cfg.ControlURL, policyURL: cfg.PolicyURL, transportURL: cfg.TransportURL, internalToken: cfg.InternalToken, counterfactualPricingVersion: cfg.CounterfactualPricingVersion, counterfactualInputRate: cfg.CounterfactualInputMicrounitsPerMillion, counterfactualOutputRate: cfg.CounterfactualOutputMicrounitsPerMillion},
 		logger:   logger,
 		mux:      http.NewServeMux(),
+	}
+	if cfg.RateLimitEnabled {
+		s.limiter = newRedisLimiter(cfg)
 	}
 	s.routes()
 	return s
@@ -54,8 +58,24 @@ func (s *Server) Handler() http.Handler {
 	return s.requestLogMiddleware(s.mux)
 }
 
-func (s *Server) handleHealth(w http.ResponseWriter, _ *http.Request) {
+func (s *Server) Close() error {
+	if s.limiter == nil {
+		return nil
+	}
+	return s.limiter.Close()
+}
+
+func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
+	if s.limiter != nil {
+		ctx, cancel := context.WithTimeout(r.Context(), s.cfg.RedisOperationTimeout)
+		defer cancel()
+		if err := s.limiter.Health(ctx); err != nil {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = io.WriteString(w, `{"status":"unavailable","component":"admission"}`+"\n")
+			return
+		}
+	}
 	w.WriteHeader(http.StatusOK)
 	_, _ = io.WriteString(w, `{"status":"ok"}`+"\n")
 }
@@ -96,6 +116,10 @@ func (s *Server) handleGenerate(protocol canonical.IngressProtocol) http.Handler
 	return func(w http.ResponseWriter, r *http.Request) {
 		requestID := newRequestID()
 		w.Header().Set("x-request-id", requestID)
+		if r.ContentLength > s.cfg.RequestLimit {
+			writeError(w, requestTooLargeError(requestID, s.cfg.RequestLimit))
+			return
+		}
 		if protocol == canonical.ProtocolAnthropic && strings.TrimSpace(r.Header.Get("anthropic-version")) == "" {
 			writeError(w, passportError(canonical.ErrInvalidRequest, "anthropic-version header is required", requestID, false))
 			return
@@ -113,10 +137,38 @@ func (s *Server) handleGenerate(protocol canonical.IngressProtocol) http.Handler
 			return
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, s.cfg.RequestLimit)
-		request, err := normalizeRequest(r.Body, protocol, identity, requestID)
+		counter := &countingReader{reader: r.Body}
+		request, err := normalizeRequest(counter, protocol, identity, requestID)
 		if err != nil {
 			writeError(w, classifyClientError(err, requestID))
 			return
+		}
+		subject := limitSubject{
+			TenantID: identity.TenantID, UserID: identity.UserID, RelayKey: auth.token(),
+			IP: clientIP(r, s.cfg.TrustProxyHeaders), Alias: request.ModelAlias,
+			RequestBytes: counter.count, Stream: request.Stream,
+		}
+		if s.limiter != nil {
+			decision, limitErr := s.limiter.Check(ctx, subject, preRouteScopes())
+			if limitErr != nil {
+				writeError(w, admissionUnavailableError(requestID))
+				return
+			}
+			if !decision.Allowed {
+				writeError(w, decisionError(requestID, decision, false))
+				return
+			}
+			lease, decision, limitErr := s.limiter.Acquire(ctx, subject, preRouteScopes(), true)
+			if limitErr != nil || decision == nil {
+				writeError(w, admissionUnavailableError(requestID))
+				return
+			}
+			if !decision.Allowed {
+				writeError(w, decisionError(requestID, decision, true))
+				return
+			}
+			defer releaseAdmissionLease(lease)
+			ctx = lease.Context()
 		}
 		scenario, pErr := s.devFaultScenario(r, requestID)
 		if pErr != nil {
@@ -133,6 +185,43 @@ func (s *Server) handleGenerate(protocol canonical.IngressProtocol) http.Handler
 		if pErr != nil {
 			writeError(w, pErr)
 			return
+		}
+		if s.limiter != nil {
+			if strings.TrimSpace(route.ConnectionID) == "" {
+				_, _ = s.finalizeRoute(ctx, request, route, nil, false, string(canonical.ErrInternal))
+				err := passportError(canonical.ErrInternal, "selected route has no connection for admission control", requestID, false)
+				err.Details = map[string]any{"upstream_calls": 0, "fail_closed": true}
+				writeError(w, err)
+				return
+			}
+			subject.Connection = route.ConnectionID
+			decision, limitErr := s.limiter.Check(ctx, subject, connectionScope())
+			if limitErr != nil || decision == nil {
+				if _, finalErr := s.finalizeRoute(ctx, request, route, nil, false, string(canonical.ErrProviderUnavailable)); finalErr != nil {
+					writeError(w, finalErr)
+					return
+				}
+				writeError(w, admissionUnavailableError(requestID))
+				return
+			}
+			if !decision.Allowed {
+				_, _ = s.finalizeRoute(ctx, request, route, nil, false, rateLimitedCode)
+				writeError(w, decisionError(requestID, decision, false))
+				return
+			}
+			lease, decision, limitErr := s.limiter.Acquire(ctx, subject, connectionScope(), false)
+			if limitErr != nil || decision == nil {
+				_, _ = s.finalizeRoute(ctx, request, route, nil, false, string(canonical.ErrProviderUnavailable))
+				writeError(w, admissionUnavailableError(requestID))
+				return
+			}
+			if !decision.Allowed {
+				_, _ = s.finalizeRoute(ctx, request, route, nil, false, concurrencyLimitedCode)
+				writeError(w, decisionError(requestID, decision, true))
+				return
+			}
+			defer releaseAdmissionLease(lease)
+			ctx = lease.Context()
 		}
 		if pErr := s.internal.transitionReservation(ctx, request, route, "dispatch", 0); pErr != nil {
 			_, _ = s.finalizeRoute(ctx, request, route, nil, false, string(pErr.Code))
@@ -283,4 +372,42 @@ func decodeStrict(reader io.Reader, target any) error {
 		return fmt.Errorf("request body must contain one JSON object")
 	}
 	return nil
+}
+
+type countingReader struct {
+	reader io.Reader
+	count  int64
+}
+
+func (r *countingReader) Read(buffer []byte) (int, error) {
+	read, err := r.reader.Read(buffer)
+	r.count += int64(read)
+	return read, err
+}
+
+func preRouteScopes() map[string]bool {
+	return map[string]bool{"tenant": true, "user": true, "relay_key": true, "ip": true, "alias": true}
+}
+
+func connectionScope() map[string]bool { return map[string]bool{"connection": true} }
+
+func releaseAdmissionLease(lease admissionLease) {
+	if lease == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	_ = lease.Release(ctx)
+}
+
+func requestTooLargeError(requestID string, limit int64) *canonical.PassportError {
+	err := passportError(canonical.ErrorCode(requestTooLargeCode), "request body exceeds the configured limit", requestID, false)
+	err.Details = map[string]any{"limit_bytes": limit, "upstream_calls": 0}
+	return err
+}
+
+func admissionUnavailableError(requestID string) *canonical.PassportError {
+	err := passportError(canonical.ErrProviderUnavailable, "request admission is temporarily unavailable", requestID, true)
+	err.Details = map[string]any{"component": "admission", "upstream_calls": 0, "fail_closed": true}
+	return err
 }

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://token-passport.local/contracts/rate-limit/rate-limit-policy.schema.json",
+  "title": "HierarchicalRateLimitPolicy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "tenant_id", "scope", "metric", "limit", "window_seconds", "enabled"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "tenant_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "scope": {"enum": ["tenant", "user", "relay_key", "ip", "alias", "connection"]},
+    "scope_id": {"type": ["string", "null"], "maxLength": 256},
+    "metric": {"enum": ["requests", "tokens", "concurrent", "sse_concurrent", "request_bytes"]},
+    "limit": {"type": "integer", "minimum": 1},
+    "window_seconds": {"type": "integer", "minimum": 1, "maximum": 86400},
+    "burst": {"type": "integer", "minimum": 0},
+    "enabled": {"type": "boolean"},
+    "version": {"type": "integer", "minimum": 1}
+  }
+}

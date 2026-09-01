@@ -4,6 +4,7 @@ import "testing"
 
 func TestCounterfactualPricingRequiresCompleteVersionedRates(t *testing.T) {
 	t.Setenv("TP_INTERNAL_SERVICE_TOKEN", "internal-test-token")
+	t.Setenv("GATEWAY_RATE_LIMIT_ENABLED", "false")
 	t.Setenv("TP_COUNTERFACTUAL_PRICING_VERSION", "reference-2026-08")
 	if _, err := ConfigFromEnv(); err == nil {
 		t.Fatal("partial counterfactual pricing was accepted")

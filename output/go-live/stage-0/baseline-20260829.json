@@ -1,0 +1,57 @@
+{
+  "schema_version": "go-live-stage-0-baseline-v1",
+  "captured_at": "2026-08-29T11:40:00Z",
+  "source_commit": "6a09447",
+  "contract_freeze": {
+    "status": "PASS",
+    "json_schemas": 9,
+    "roles": ["owner", "admin", "member", "platform_ops"],
+    "allocated_migrations": ["0004", "0005", "0006", "0007", "0008"],
+    "validator": "scripts/validate-contracts.mjs"
+  },
+  "release0_core_baseline": {
+    "status": "PASS",
+    "report": "output/release-gate/release0-quick-20260829-195810.json",
+    "profile_note": "Core Quick Gate passed with the separately tracked Stage 8 supply-chain policy excluded.",
+    "passed_stages": [
+      "toolchain",
+      "contracts",
+      "go-test",
+      "go-vet",
+      "registry",
+      "web-smoke",
+      "secret-scan",
+      "compose-config",
+      "stack-health",
+      "smoke-and-protocol-e2e",
+      "security-live-and-source",
+      "restart-consistency",
+      "load-and-soak"
+    ]
+  },
+  "supply_chain": {
+    "sbom": {
+      "status": "PASS",
+      "manifest": "output/security/sbom/manifest.json",
+      "note": "vendor/modules.txt inventory path verified after the baseline run"
+    },
+    "license_policy": {
+      "status": "BLOCKED",
+      "report": "output/security/licenses/licenses.json",
+      "unknown": 13,
+      "violations": 48,
+      "planned_gate": "AC-093"
+    }
+  },
+  "acceptance": {
+    "AC-061": {
+      "status": "BLOCKED",
+      "reason": "Release 0 core baseline passes, but the public supply-chain license gate remains open for AC-093."
+    },
+    "AC-062": {
+      "status": "BLOCKED",
+      "reason": "0004-0006 implementation and rollback evidence are produced during stages 1 and 2."
+    }
+  },
+  "secrets_present": false
+}

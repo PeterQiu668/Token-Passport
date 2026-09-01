@@ -96,6 +96,8 @@ const policy = createServer(async (request, response) => {
   });
 });
 
+process.env.PASSPORT_WEB_SESSION_BACKEND = "memory";
+process.env.PASSPORT_WEB_ALLOW_MEMORY_SESSIONS = "true";
 const controlPort = await listen(control);
 const gatewayPort = await listen(gateway);
 const policyPort = await listen(policy);

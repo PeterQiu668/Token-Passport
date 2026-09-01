@@ -18,6 +18,7 @@ var (
 	errConflict        = errors.New("resource conflict")
 	errQuota           = errors.New("free capacity unavailable")
 	errExpired         = errors.New("resource expired")
+	errUnavailable     = errors.New("service unavailable")
 )
 
 type OwnerRef struct {
@@ -30,6 +31,18 @@ type Store interface {
 	IssueDemoSession(ctx context.Context, role Role) (string, Actor, error)
 	IssueBrowserSession(ctx context.Context, actor Actor) (string, Actor, error)
 	Authenticate(ctx context.Context, bearer string) (Actor, error)
+	CreateTenant(ctx context.Context, actor Actor, name, mode, reason string) (Tenant, Membership, error)
+	ListTenants(ctx context.Context, actor Actor) ([]Tenant, error)
+	GetTenant(ctx context.Context, actor Actor, tenantID string) (Tenant, error)
+	UpdateTenant(ctx context.Context, actor Actor, tenantID string, patch TenantPatch) (Tenant, error)
+	CreateInvitation(ctx context.Context, actor Actor, tenantID, email string, role Role, expiresAt time.Time, reason string) (Invitation, string, error)
+	ListInvitations(ctx context.Context, actor Actor, tenantID string) ([]Invitation, error)
+	RevokeInvitation(ctx context.Context, actor Actor, tenantID, invitationID, reason string) (Invitation, error)
+	ResendInvitation(ctx context.Context, actor Actor, tenantID, invitationID, reason string, expiresAt time.Time) (Invitation, string, error)
+	AcceptInvitation(ctx context.Context, token, email, displayName string) (Membership, error)
+	ListMembers(ctx context.Context, actor Actor, tenantID string) ([]Membership, error)
+	UpdateMembership(ctx context.Context, actor Actor, tenantID, userID string, patch MembershipPatch) (Membership, error)
+	ListIdentityAudit(ctx context.Context, actor Actor, tenantID string) ([]IdentityAuditEvent, error)
 	CreateRelayKey(ctx context.Context, actor Actor, name string) (RelayKeyRecord, string, error)
 	ListRelayKeys(ctx context.Context, actor Actor) ([]RelayKeyRecord, error)
 	RevokeRelayKey(ctx context.Context, actor Actor, id string) error
@@ -57,11 +70,12 @@ type Store interface {
 }
 
 type MemoryStoreConfig struct {
-	MasterKey       []byte
-	Pepper          []byte
-	KeyVersion      int
-	Now             func() time.Time
-	MockProviderURL string
+	MasterKey                  []byte
+	Pepper                     []byte
+	KeyVersion                 int
+	Now                        func() time.Time
+	MockProviderURL            string
+	TrustedSessionProvisioning bool
 }
 
 type MemoryStore struct {
@@ -72,18 +86,26 @@ type MemoryStore struct {
 	now       func() time.Time
 	bootstrap DemoBootstrap
 
-	sessions         map[string]Actor
-	relayKeys        map[string]RelayKeyRecord
-	relayByDigest    map[string]string
-	connections      map[string]Connection
-	providers        map[string]string
-	quotas           map[string]QuotaSnapshot
-	reservations     map[string]Reservation
-	reservationIndex map[string]string
-	receipts         map[string]Receipt
-	securityEvents   []SecurityEvent
-	grants           map[string]credentialGrant
-	mockProviderURL  string
+	tenants                    map[string]Tenant
+	users                      map[string]User
+	usersByEmail               map[string]string
+	memberships                map[string]Membership
+	invitations                map[string]Invitation
+	invitationByDigest         map[string]string
+	identityAudit              map[string][]IdentityAuditEvent
+	sessions                   map[string]Actor
+	relayKeys                  map[string]RelayKeyRecord
+	relayByDigest              map[string]string
+	connections                map[string]Connection
+	providers                  map[string]string
+	quotas                     map[string]QuotaSnapshot
+	reservations               map[string]Reservation
+	reservationIndex           map[string]string
+	receipts                   map[string]Receipt
+	securityEvents             []SecurityEvent
+	grants                     map[string]credentialGrant
+	mockProviderURL            string
+	trustedSessionProvisioning bool
 }
 
 func NewMemoryStore(cfg MemoryStoreConfig) (*MemoryStore, error) {
@@ -99,33 +121,51 @@ func NewMemoryStore(cfg MemoryStoreConfig) (*MemoryStore, error) {
 		now = time.Now
 	}
 	created := now().UTC()
-	tenant := Tenant{ID: "00000000-0000-4000-8000-000000000001", Name: "Token Passport Demo", Mode: "private_team", CreatedAt: created}
+	tenant := Tenant{ID: "00000000-0000-4000-8000-000000000001", Name: "Token Passport Demo", Mode: "private_team", Status: "active", Version: 1, CreatedAt: created, UpdatedAt: created}
 	users := make(map[Role]User, len(validRoles))
+	usersByID := make(map[string]User, len(validRoles))
+	usersByEmail := make(map[string]string, len(validRoles))
+	memberships := make(map[string]Membership, len(validRoles))
 	roles := []Role{RoleOwner, RoleAdmin, RoleMember, RolePlatformOps}
 	for i, role := range roles {
-		users[role] = User{
+		user := User{
 			ID:          "00000000-0000-4000-8000-00000000000" + string(rune('2'+i)),
 			Email:       string(role) + "@demo.token-passport.local",
 			DisplayName: "Demo " + string(role),
+			Status:      "active",
+			Version:     1,
 			CreatedAt:   created,
+			UpdatedAt:   created,
 		}
+		users[role] = user
+		usersByID[user.ID] = user
+		usersByEmail[normalizeEmail(user.Email)] = user.ID
+		memberships[membershipKey(tenant.ID, user.ID)] = Membership{TenantID: tenant.ID, UserID: user.ID, Role: role, Status: "active", MFARequired: role == RoleOwner || role == RoleAdmin || role == RolePlatformOps, Version: 1, SessionVersion: 1, CreatedAt: created, UpdatedAt: created}
 	}
 	return &MemoryStore{
-		box:              box,
-		pepper:           append([]byte(nil), cfg.Pepper...),
-		now:              now,
-		bootstrap:        DemoBootstrap{Tenant: tenant, Users: users},
-		sessions:         make(map[string]Actor),
-		relayKeys:        make(map[string]RelayKeyRecord),
-		relayByDigest:    make(map[string]string),
-		connections:      make(map[string]Connection),
-		providers:        map[string]string{"mock-free": "active", "mock-paused": "paused"},
-		quotas:           make(map[string]QuotaSnapshot),
-		reservations:     make(map[string]Reservation),
-		reservationIndex: make(map[string]string),
-		receipts:         make(map[string]Receipt),
-		grants:           make(map[string]credentialGrant),
-		mockProviderURL:  strings.TrimRight(cfg.MockProviderURL, "/"),
+		box:                        box,
+		pepper:                     append([]byte(nil), cfg.Pepper...),
+		now:                        now,
+		bootstrap:                  DemoBootstrap{Tenant: tenant, Users: users},
+		tenants:                    map[string]Tenant{tenant.ID: tenant},
+		users:                      usersByID,
+		usersByEmail:               usersByEmail,
+		memberships:                memberships,
+		invitations:                make(map[string]Invitation),
+		invitationByDigest:         make(map[string]string),
+		identityAudit:              make(map[string][]IdentityAuditEvent),
+		sessions:                   make(map[string]Actor),
+		relayKeys:                  make(map[string]RelayKeyRecord),
+		relayByDigest:              make(map[string]string),
+		connections:                make(map[string]Connection),
+		providers:                  map[string]string{"mock-free": "active", "mock-paused": "paused"},
+		quotas:                     make(map[string]QuotaSnapshot),
+		reservations:               make(map[string]Reservation),
+		reservationIndex:           make(map[string]string),
+		receipts:                   make(map[string]Receipt),
+		grants:                     make(map[string]credentialGrant),
+		mockProviderURL:            strings.TrimRight(cfg.MockProviderURL, "/"),
+		trustedSessionProvisioning: cfg.TrustedSessionProvisioning,
 	}, nil
 }
 
@@ -197,16 +237,25 @@ func (s *MemoryStore) IssueDemoSession(ctx context.Context, role Role) (string, 
 func (s *MemoryStore) IssueBrowserSession(_ context.Context, actor Actor) (string, Actor, error) {
 	actor.TenantID = strings.TrimSpace(actor.TenantID)
 	actor.UserID = strings.TrimSpace(actor.UserID)
-	if actor.TenantID == "" || actor.UserID == "" || len(actor.TenantID) > 128 || len(actor.UserID) > 128 || !validRoles[actor.Role] {
+	if actor.TenantID == "" || actor.UserID == "" || len(actor.TenantID) > 128 || len(actor.UserID) > 128 {
 		return "", Actor{}, errInvalid
 	}
-	actor.AuthKind = "session"
 	token, err := randomToken("tps_", 32)
 	if err != nil {
 		return "", Actor{}, err
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	membership, ok := s.activeMembershipLocked(actor.TenantID, actor.UserID)
+	if !ok && s.trustedSessionProvisioning {
+		membership = s.provisionTrustedSessionActorLocked(actor)
+		ok = membership.Status == "active"
+	}
+	if !ok {
+		return "", Actor{}, errForbidden
+	}
+	actor.Role = membership.Role
+	actor.AuthKind = "session"
 	s.sessions[digestKey(domainDigest(s.pepper, "session", token))] = actor
 	return token, actor, nil
 }
@@ -222,6 +271,11 @@ func (s *MemoryStore) Authenticate(_ context.Context, bearer string) (Actor, err
 		if !ok {
 			return Actor{}, errUnauthenticated
 		}
+		membership, active := s.activeMembershipLocked(actor.TenantID, actor.UserID)
+		if !active {
+			return Actor{}, errUnauthenticated
+		}
+		actor.Role = membership.Role
 		return actor, nil
 	}
 	if strings.HasPrefix(bearer, "tp_live_") {
@@ -233,8 +287,11 @@ func (s *MemoryStore) Authenticate(_ context.Context, bearer string) (Actor, err
 		if !ok || record.RevokedAt != nil {
 			return Actor{}, errUnauthenticated
 		}
-		role := s.roleForUserLocked(record.TenantID, record.UserID)
-		return Actor{TenantID: record.TenantID, UserID: record.UserID, Role: role, AuthKind: "relay_key"}, nil
+		membership, active := s.activeMembershipLocked(record.TenantID, record.UserID)
+		if !active {
+			return Actor{}, errUnauthenticated
+		}
+		return Actor{TenantID: record.TenantID, UserID: record.UserID, Role: membership.Role, AuthKind: "relay_key"}, nil
 	}
 	return Actor{}, errUnauthenticated
 }
@@ -605,6 +662,9 @@ func (s *MemoryStore) IssueCredentialGrant(_ context.Context, binding GrantBindi
 	digest := domainDigest(s.pepper, "grant", token)
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if _, active := s.activeMembershipLocked(binding.TenantID, binding.UserID); !active {
+		return "", time.Time{}, errForbidden
+	}
 	connection, ok := s.connections[binding.ConnectionID]
 	if !ok || connection.Status != "active" || connection.ProviderID != binding.ProviderID ||
 		!sameOwner(connection.TenantID, connection.UserID, OwnerRef{binding.TenantID, binding.UserID}) {
@@ -635,6 +695,9 @@ func (s *MemoryStore) ConsumeCredentialGrant(_ context.Context, token string, bi
 		return "", errExpired
 	}
 	if grant.Binding != binding {
+		return "", errForbidden
+	}
+	if _, active := s.activeMembershipLocked(binding.TenantID, binding.UserID); !active {
 		return "", errForbidden
 	}
 	connection, ok := s.connections[binding.ConnectionID]
@@ -671,15 +734,11 @@ func (s *MemoryStore) expireReservationsLocked() {
 }
 
 func (s *MemoryStore) roleForUserLocked(tenantID, userID string) Role {
-	if tenantID != s.bootstrap.Tenant.ID {
-		return RoleMember
+	membership, ok := s.activeMembershipLocked(tenantID, userID)
+	if !ok {
+		return ""
 	}
-	for role, user := range s.bootstrap.Users {
-		if user.ID == userID {
-			return role
-		}
-	}
-	return RoleMember
+	return membership.Role
 }
 
 func canManageOwnResources(role Role) bool {

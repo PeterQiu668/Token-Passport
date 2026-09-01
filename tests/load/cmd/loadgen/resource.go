@@ -65,11 +65,13 @@ func newResourceSampler(cfg config) *resourceSampler {
 }
 
 func (s *resourceSampler) start(ctx context.Context, interval time.Duration) error {
-	targets, err := discoverContainers(ctx, s.project, s.services)
-	if err != nil && s.required {
-		return err
+	if s.required {
+		targets, err := discoverContainers(ctx, s.project, s.services)
+		if err != nil {
+			return err
+		}
+		s.targets = targets
 	}
-	s.targets = targets
 	s.capture(ctx)
 	s.wg.Add(1)
 	go func() {

@@ -18,6 +18,7 @@ const (
 type Route struct {
 	RouteID           string `json:"route_id"`
 	ProviderID        string `json:"provider_id"`
+	Adapter           string `json:"adapter,omitempty"`
 	ConnectionID      string `json:"connection_id"`
 	Model             string `json:"model"`
 	TargetURL         string `json:"target_url"`
@@ -33,7 +34,31 @@ type DispatchRequest struct {
 }
 
 type DispatchResponse struct {
-	Events []canonical.Event `json:"events"`
+	Events   []canonical.Event `json:"events"`
+	Provider ProviderMetadata  `json:"provider"`
+}
+
+type ProviderMetadata struct {
+	Adapter              string             `json:"adapter"`
+	Attempts             int                `json:"attempts"`
+	RequestIDFingerprint string             `json:"request_id_fingerprint,omitempty"`
+	RateLimit            *ProviderRateLimit `json:"rate_limit,omitempty"`
+}
+
+type ProviderRateLimit struct {
+	RetryAfterMS          int    `json:"retry_after_ms,omitempty"`
+	RequestsLimit         *int64 `json:"requests_limit,omitempty"`
+	RequestsRemaining     *int64 `json:"requests_remaining,omitempty"`
+	RequestsReset         string `json:"requests_reset,omitempty"`
+	TokensLimit           *int64 `json:"tokens_limit,omitempty"`
+	TokensRemaining       *int64 `json:"tokens_remaining,omitempty"`
+	TokensReset           string `json:"tokens_reset,omitempty"`
+	InputTokensLimit      *int64 `json:"input_tokens_limit,omitempty"`
+	InputTokensRemaining  *int64 `json:"input_tokens_remaining,omitempty"`
+	InputTokensReset      string `json:"input_tokens_reset,omitempty"`
+	OutputTokensLimit     *int64 `json:"output_tokens_limit,omitempty"`
+	OutputTokensRemaining *int64 `json:"output_tokens_remaining,omitempty"`
+	OutputTokensReset     string `json:"output_tokens_reset,omitempty"`
 }
 
 type errorEnvelope struct {
@@ -84,6 +109,11 @@ type openAIRequest struct {
 	Temperature    *float64              `json:"temperature,omitempty"`
 	MaxTokens      *int                  `json:"max_tokens,omitempty"`
 	ResponseFormat *openAIResponseFormat `json:"response_format,omitempty"`
+	StreamOptions  *openAIStreamOptions  `json:"stream_options,omitempty"`
+}
+
+type openAIStreamOptions struct {
+	IncludeUsage bool `json:"include_usage"`
 }
 
 type openAIMessage struct {
@@ -141,7 +171,7 @@ type openAIResponse struct {
 	Choices []struct {
 		Message openAIMessage `json:"message"`
 	} `json:"choices"`
-	Usage openAIUsage `json:"usage"`
+	Usage *openAIUsage `json:"usage,omitempty"`
 }
 
 type openAIChunk struct {
@@ -161,7 +191,11 @@ type jsonErrorMarker struct {
 }
 
 type openAIUsage struct {
-	PromptTokens     int64 `json:"prompt_tokens"`
-	CompletionTokens int64 `json:"completion_tokens"`
-	CachedTokens     int64 `json:"cached_tokens,omitempty"`
+	PromptTokens         int64 `json:"prompt_tokens"`
+	CompletionTokens     int64 `json:"completion_tokens"`
+	CachedTokens         int64 `json:"cached_tokens,omitempty"`
+	PromptCacheHitTokens int64 `json:"prompt_cache_hit_tokens,omitempty"`
+	PromptTokensDetails  *struct {
+		CachedTokens int64 `json:"cached_tokens"`
+	} `json:"prompt_tokens_details,omitempty"`
 }

@@ -54,11 +54,29 @@ if (Test-Path -LiteralPath $ProjectGo) {
   $Go = $GoCommand.Source
 }
 
-Push-Location $Root
-try {
-  $ModuleLines = & $Go list -m -f '{{.Path}}|{{.Version}}|{{.Main}}' all
-  if ($LASTEXITCODE -ne 0) { throw 'go list -m failed; Go SBOM was not generated.' }
-} finally { Pop-Location }
+$VendorModules = Join-Path $Root 'vendor\modules.txt'
+if (Test-Path -LiteralPath $VendorModules) {
+  Push-Location $Root
+  try {
+    $MainModule = & $Go list -m -f '{{.Path}}|{{.Version}}|{{.Main}}'
+    if ($LASTEXITCODE -ne 0 -or -not $MainModule) { throw 'go list -m failed for the main module.' }
+  } finally { Pop-Location }
+  $ModuleLines = @([string]$MainModule)
+  foreach ($VendorLine in Get-Content -LiteralPath $VendorModules -Encoding UTF8) {
+    if ($VendorLine -notmatch '^#\s+(\S+)\s+(v\S+)(?:\s+=>.*)?$') { continue }
+    $ModuleLines += "$($Matches[1])|$($Matches[2])|false"
+  }
+  $ModuleLines = @($ModuleLines | Sort-Object -Unique)
+  if ($ModuleLines.Count -lt 2) {
+    throw 'vendor/modules.txt did not contain a complete module inventory.'
+  }
+} else {
+  Push-Location $Root
+  try {
+    $ModuleLines = & $Go list -m -f '{{.Path}}|{{.Version}}|{{.Main}}' all
+    if ($LASTEXITCODE -ne 0) { throw 'go list -m failed; Go SBOM was not generated.' }
+  } finally { Pop-Location }
+}
 $GoPackages = @()
 $Index = 0
 foreach ($Line in $ModuleLines) {

@@ -1,0 +1,28 @@
+{
+  "schema_version": "stage5-ha-topology-v1",
+  "status": "reference_only_not_deployed",
+  "data_plane": [
+    {"service": "gateway", "minimum_replicas": 3, "stateless_required": true},
+    {"service": "control-api", "minimum_replicas": 3, "stateless_required": true},
+    {"service": "policy", "minimum_replicas": 3, "stateless_required": true},
+    {"service": "transport-adapter", "minimum_replicas": 3, "stateless_required": true}
+  ],
+  "postgres": {
+    "required_mode": "managed_ha_or_primary_with_two_standbys",
+    "minimum_instances": 3,
+    "automatic_failover_required": true,
+    "cross_failure_domain_required": true,
+    "pitr_required": true
+  },
+  "redis": {
+    "required_mode": "managed_cluster_or_sentinel",
+    "minimum_data_nodes": 3,
+    "automatic_failover_required": true,
+    "aof_required": true
+  },
+  "runtime_acceptance": {
+    "required": true,
+    "current_status": "BLOCKED",
+    "reason": "No production-like HA or three-replica deployment is available in the local Compose environment."
+  }
+}

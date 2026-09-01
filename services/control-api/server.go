@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgconn"
+
 	"github.com/workbuddy/token-passport/pkg/modelcatalog"
 )
 
@@ -36,6 +38,13 @@ func NewServer(store Store, cfg ServerConfig) http.Handler {
 
 func (s *Server) route(w http.ResponseWriter, r *http.Request) {
 	path := r.URL.Path
+	if strings.HasPrefix(path, "/api/mfa/") {
+		s.mfaRoute(w, r)
+		return
+	}
+	if !s.enforceRecentMFA(w, r) {
+		return
+	}
 	switch {
 	case r.Method == http.MethodGet && path == "/healthz":
 		if health, ok := s.store.(healthStore); ok {
@@ -52,6 +61,18 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request) {
 		s.demoSession(w, r)
 	case r.Method == http.MethodPost && path == "/internal/v1/browser-sessions":
 		s.browserSession(w, r)
+	case path == "/internal/v1/web-sessions" && r.Method == http.MethodPost:
+		s.createDistributedWebSession(w, r)
+	case path == "/internal/v1/web-sessions/resolve" && r.Method == http.MethodPost:
+		s.resolveDistributedWebSession(w, r)
+	case path == "/internal/v1/web-sessions/revoke" && r.Method == http.MethodPost:
+		s.revokeDistributedWebSession(w, r)
+	case path == "/api/tenants":
+		s.tenantCollection(w, r)
+	case strings.HasPrefix(path, "/api/tenants/"):
+		s.tenantResource(w, r)
+	case strings.HasPrefix(path, "/api/invitations/"):
+		s.acceptInvitation(w, r)
 	case path == "/api/relay-keys" && r.Method == http.MethodPost:
 		s.createRelayKey(w, r)
 	case path == "/api/relay-keys" && r.Method == http.MethodGet:
@@ -652,6 +673,12 @@ func (s *Server) writeError(w http.ResponseWriter, r *http.Request, err error) {
 		status = http.StatusConflict
 	case errors.Is(err, errQuota):
 		status = http.StatusTooManyRequests
+	case errors.Is(err, errUnavailable):
+		status = http.StatusServiceUnavailable
+	case errors.Is(err, errMFARequired):
+		status = http.StatusForbidden
+	case errors.Is(err, errMFAInvalid):
+		status = http.StatusUnauthorized
 	}
 	s.writeErrorStatus(w, r, err, status)
 }
@@ -667,8 +694,22 @@ func (s *Server) writeErrorStatus(w http.ResponseWriter, r *http.Request, err er
 		code = "INVALID_REQUEST"
 	case errors.Is(err, errQuota):
 		code = "QUOTA_RESERVATION_FAILED"
+	case errors.Is(err, errUnavailable):
+		code = "SERVICE_UNAVAILABLE"
+	case errors.Is(err, errMFARequired):
+		code = "MFA_REQUIRED"
+	case errors.Is(err, errMFAInvalid):
+		code = "MFA_INVALID"
 	}
 	requestID := requestID(r)
+	if status >= http.StatusInternalServerError && s.cfg.Logger != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) {
+			s.cfg.Logger.Printf("internal_error request_id=%s type=postgres sqlstate=%s table=%s constraint=%s", requestID, pgErr.Code, pgErr.TableName, pgErr.ConstraintName)
+		} else {
+			s.cfg.Logger.Printf("internal_error request_id=%s type=%T", requestID, err)
+		}
+	}
 	writeJSON(w, status, map[string]any{"error": APIError{Code: code, Message: http.StatusText(status), RequestID: requestID, Retryable: status >= 500}})
 }
 
@@ -677,7 +718,14 @@ func (s *Server) logging(next http.Handler) http.Handler {
 		rw := &statusWriter{ResponseWriter: w, status: http.StatusOK}
 		next.ServeHTTP(rw, r)
 		if s.cfg.Logger != nil && (rw.status >= 400 || !strings.HasPrefix(r.URL.Path, "/internal/v1/")) {
-			s.cfg.Logger.Printf("method=%s path=%s status=%d request_id=%s", r.Method, r.URL.Path, rw.status, requestID(r))
+			path := r.URL.Path
+			if strings.HasPrefix(path, "/api/invitations/") {
+				path = "/api/invitations/[redacted]/accept"
+			}
+			if strings.HasPrefix(path, "/internal/v1/web-sessions/") && path != "/internal/v1/web-sessions/resolve" && path != "/internal/v1/web-sessions/revoke" {
+				path = "/internal/v1/web-sessions/[rejected]"
+			}
+			s.cfg.Logger.Printf("method=%s path=%s status=%d request_id=%s", r.Method, path, rw.status, requestID(r))
 		}
 	})
 }

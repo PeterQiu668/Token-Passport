@@ -1,0 +1,65 @@
+{
+  "schema_version": "stage8-risk-register-v1",
+  "status": "BLOCKED",
+  "checked_at": "2026-09-01T02:42:56.508Z",
+  "critical_open": 0,
+  "high_open": 7,
+  "risks": [
+    {
+      "id": "R8-001",
+      "severity": "HIGH",
+      "status": "BLOCKED",
+      "owner": "Compliance",
+      "due_gate": "AC-093",
+      "risk": "SBOM license unknowns remain"
+    },
+    {
+      "id": "R8-002",
+      "severity": "HIGH",
+      "status": "BLOCKED",
+      "owner": "Legal",
+      "due_gate": "AC-093",
+      "risk": "Copyleft and distribution obligations lack signed conclusion"
+    },
+    {
+      "id": "R8-003",
+      "severity": "HIGH",
+      "status": "BLOCKED",
+      "owner": "Provider Governance",
+      "due_gate": "AC-094",
+      "risk": "Provider registry or terms evidence is incomplete"
+    },
+    {
+      "id": "R8-004",
+      "severity": "HIGH",
+      "status": "BLOCKED",
+      "owner": "Legal",
+      "due_gate": "AC-094",
+      "risk": "Real Provider pooling/resale authorization is not verified"
+    },
+    {
+      "id": "R8-005",
+      "severity": "HIGH",
+      "status": "BLOCKED",
+      "owner": "Privacy",
+      "due_gate": "AC-095",
+      "risk": "Export, deletion and retention have not run on a test tenant"
+    },
+    {
+      "id": "R8-006",
+      "severity": "HIGH",
+      "status": "BLOCKED",
+      "owner": "Release Manager",
+      "due_gate": "AC-096",
+      "risk": "Production canary and rollback are not executed"
+    },
+    {
+      "id": "R8-007",
+      "severity": "HIGH",
+      "status": "BLOCKED",
+      "owner": "Lead",
+      "due_gate": "AC-097",
+      "risk": "Prior stages are not all closed"
+    }
+  ]
+}

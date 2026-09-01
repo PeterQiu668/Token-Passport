@@ -1,0 +1,34 @@
+﻿{
+    "schema_version":  "stage5-data-configuration-v1",
+    "status":  "PASS",
+    "checked_at":  "2026-09-01T02:22:48.6816682+00:00",
+    "checks":  {
+                   "backup_sha256_required":  true,
+                   "isolated_restore_required":  true,
+                   "rpo_target_is_15_minutes":  true,
+                   "rto_target_is_60_minutes":  true,
+                   "migration_advisory_lock":  true,
+                   "migration_refuses_shared_target":  true,
+                   "pool_budget_valid":  true,
+                   "postgres_timeouts_explicit":  true,
+                   "redis_aof_base_enabled":  true,
+                   "redis_aof_everysec_explicit":  true,
+                   "redis_volume_present":  true,
+                   "three_replica_contract":  true,
+                   "postgres_ha_contract":  true,
+                   "redis_ha_contract":  true,
+                   "production_operations_forbidden":  true,
+                   "volume_deletion_forbidden":  true
+               },
+    "runtime_boundaries":  {
+                               "postgres_ha":  "BLOCKED_NOT_DEPLOYED",
+                               "redis_ha":  "BLOCKED_NOT_DEPLOYED",
+                               "three_replica_data_plane":  "BLOCKED_NOT_DEPLOYED",
+                               "production_pool_saturation":  "BLOCKED_NO_PRODUCTION_LIKE_LOAD"
+                           },
+    "safety":  {
+                   "credentials_recorded":  false,
+                   "production_changed":  false,
+                   "volume_deleted":  false
+               }
+}

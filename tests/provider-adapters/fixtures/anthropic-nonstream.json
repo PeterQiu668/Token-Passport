@@ -1,0 +1,26 @@
+{
+  "id": "msg_fixture",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+    {
+      "type": "text",
+      "text": "Weather: "
+    },
+    {
+      "type": "tool_use",
+      "id": "call_weather",
+      "name": "get_weather",
+      "input": {
+        "city": "Shenzhen"
+      }
+    }
+  ],
+  "model": "claude-test",
+  "stop_reason": "tool_use",
+  "usage": {
+    "input_tokens": 20,
+    "output_tokens": 8,
+    "cache_read_input_tokens": 5
+  }
+}

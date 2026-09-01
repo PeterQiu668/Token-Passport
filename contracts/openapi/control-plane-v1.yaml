@@ -1,0 +1,95 @@
+openapi: 3.1.0
+info:
+  title: Token Passport Tenant Control Plane
+  version: 1.0.0
+  description: Tenant, membership, invitation and distributed-session contract for public SaaS gates.
+security:
+  - sessionCookie: []
+paths:
+  /api/tenants:
+    post:
+      operationId: createTenant
+      responses:
+        '201': {description: Tenant created with the caller as owner}
+  /api/tenants/{tenant_id}:
+    patch:
+      operationId: updateTenant
+      responses:
+        '200': {description: Tenant updated with optimistic version check}
+  /api/tenants/{tenant_id}/invitations:
+    post:
+      operationId: createInvitation
+      responses:
+        '201': {description: Single-use invitation created; plaintext token returned once}
+  /api/invitations/{token}/accept:
+    post:
+      operationId: acceptInvitation
+      security: []
+      responses:
+        '200': {description: Invitation atomically accepted}
+  /api/tenants/{tenant_id}/members/{user_id}:
+    patch:
+      operationId: updateMembership
+      responses:
+        '200': {description: Role or status updated and active sessions invalidated}
+  /api/mfa/totp/enroll:
+    post:
+      operationId: beginTOTPEnrollment
+      security: [{controlSession: []}]
+      responses:
+        '201': {description: Pending encrypted TOTP factor; seed returned once}
+        '409': {description: Active or pending factor already exists}
+  /api/mfa/totp/confirm:
+    post:
+      operationId: confirmTOTPEnrollment
+      security: [{controlSession: []}]
+      responses:
+        '200': {description: Factor activated and recovery codes returned once}
+        '401': {description: Invalid, replayed or blocked enrollment proof}
+  /api/mfa/challenges:
+    post:
+      operationId: createMFAChallenge
+      security: [{controlSession: []}]
+      responses:
+        '201': {description: Opaque challenge returned once; only its digest is stored}
+  /api/mfa/verify:
+    post:
+      operationId: verifyMFAChallenge
+      security: [{controlSession: []}]
+      responses:
+        '200': {description: Recent-verification token returned once; only its digest is stored}
+        '401': {description: Invalid, expired, blocked or replayed proof}
+  /api/mfa/status:
+    get:
+      operationId: getMFAStatus
+      security: [{controlSession: []}]
+      responses:
+        '200': {description: Secret-free factor status; production KMS and mTLS remain blocked}
+  /internal/v1/web-sessions:
+    post:
+      operationId: createDistributedWebSession
+      responses:
+        '201': {description: Opaque session created in Redis}
+  /internal/v1/web-sessions/resolve:
+    post:
+      operationId: resolveDistributedWebSession
+      responses:
+        '200': {description: Active owner projection}
+        '404': {description: Missing, expired, disabled or revoked session}
+  /internal/v1/web-sessions/revoke:
+    post:
+      operationId: revokeDistributedWebSession
+      responses:
+        '204': {description: Session revoked idempotently}
+# Resolve accepts both session_token and csrf_token, and verifies their stored binding.
+# Raw opaque tokens are accepted only in bounded internal JSON bodies.
+# They are never placed in URLs, logs, traces, Redis keys or persistent audit details.
+components:
+  securitySchemes:
+    controlSession:
+      type: http
+      scheme: bearer
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: tp_session

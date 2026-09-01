@@ -134,6 +134,10 @@ func runSSE(cfg config, client *http.Client, relay string, metrics *requestMetri
 		go func() {
 			defer workers.Done()
 			<-start
+			if cfg.Quick {
+				executeRequest(cfg, client, relay, true, metrics)
+				return
+			}
 			for time.Now().Before(deadline) {
 				executeRequest(cfg, client, relay, true, metrics)
 			}
@@ -141,6 +145,11 @@ func runSSE(cfg config, client *http.Client, relay string, metrics *requestMetri
 	}
 	close(start)
 	workers.Wait()
+	if cfg.Quick {
+		if remaining := time.Until(deadline); remaining > 0 {
+			time.Sleep(remaining)
+		}
+	}
 }
 
 func executeRequest(cfg config, client *http.Client, relay string, stream bool, metrics *requestMetrics) {

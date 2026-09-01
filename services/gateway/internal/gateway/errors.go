@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/workbuddy/token-passport/pkg/canonical"
@@ -20,7 +21,25 @@ func writeError(w http.ResponseWriter, err *canonical.PassportError) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("x-request-id", err.RequestID)
-	w.WriteHeader(canonical.HTTPStatus(err.Code))
+	status := canonical.HTTPStatus(err.Code)
+	switch string(err.Code) {
+	case rateLimitedCode, concurrencyLimitedCode:
+		status = http.StatusTooManyRequests
+	case requestTooLargeCode:
+		status = http.StatusRequestEntityTooLarge
+	}
+	if err.RetryAfterMS > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa((err.RetryAfterMS+999)/1000))
+	}
+	if err.Details != nil {
+		if policy, ok := err.Details["policy_id"].(string); ok {
+			w.Header().Set("X-RateLimit-Policy", policy)
+		}
+		if scope, ok := err.Details["scope"].(string); ok {
+			w.Header().Set("X-RateLimit-Scope", scope)
+		}
+	}
+	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(errorEnvelope{Error: err})
 }
 
@@ -57,11 +76,31 @@ func classifyClientError(err error, requestID string) *canonical.PassportError {
 	}
 	var maxBytes *http.MaxBytesError
 	if errors.As(err, &maxBytes) {
-		return passportError(canonical.ErrInvalidRequest, "request body exceeds the configured limit", requestID, false)
+		return requestTooLargeError(requestID, maxBytes.Limit)
 	}
 	message := strings.ToLower(err.Error())
 	if strings.Contains(message, "unsupported") || strings.Contains(message, "unknown field") {
 		return passportError(canonical.ErrUnsupportedFeature, err.Error(), requestID, false)
 	}
 	return passportError(canonical.ErrInvalidRequest, err.Error(), requestID, false)
+}
+
+func decisionError(requestID string, decision *limitDecision, concurrency bool) *canonical.PassportError {
+	code := rateLimitedCode
+	message := "request rate limit exceeded"
+	if concurrency {
+		code = concurrencyLimitedCode
+		message = "request concurrency limit exceeded"
+	}
+	err := passportError(canonical.ErrorCode(code), message, requestID, true)
+	err.RetryAfterMS = int(decision.RetryAfterMS)
+	err.Details = map[string]any{
+		"reason": decision.Reason, "policy_id": decision.Policy.ID,
+		"scope": decision.Policy.Scope, "metric": decision.Policy.Metric,
+		"limit": decision.Policy.Limit, "burst": decision.Policy.Burst,
+		"window_seconds": decision.Policy.WindowSeconds, "current": decision.Current,
+		"remaining": decision.Remaining, "evaluated_policy_ids": decision.Evaluated,
+		"upstream_calls": 0,
+	}
+	return err
 }

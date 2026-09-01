@@ -1,0 +1,33 @@
+﻿{
+    "schema_version":  "token-passport-go-live-status-v1",
+    "stage":  3,
+    "checked_at":  "2026-09-01T02:31:05.1277611Z",
+    "status":  "BLOCKED",
+    "non_blocking_work":  "PASS",
+    "acceptance":  {
+                       "AC-072":  "BLOCKED",
+                       "AC-073":  "BLOCKED",
+                       "AC-074":  "PASS",
+                       "AC-075":  "BLOCKED",
+                       "AC-076":  "BLOCKED",
+                       "AC-077":  "BLOCKED"
+                   },
+    "passed_evidence":  [
+                            "OpenAI-compatible and Anthropic-native adapter unit and fixture tests passed",
+                            "Canonical non-stream, SSE, tool, usage, error, and rate-limit mappings passed",
+                            "Reliability unit tests passed for circuit open/half-open/recovery, Retry-After, bounded jitter, visible-output lock, ownership boundary, and permit replay rejection",
+                            "Policy and transport-adapter images built with tests inside the image",
+                            "Mock provider protocol E2E passed after container recreation"
+                        ],
+    "partial_foundation":  [
+                               "Reliability engine is currently process-local and is not yet wired to shared Redis state",
+                               "Provider outcome reporting is not yet connected end-to-end to the reliability engine"
+                           ],
+    "blockers":  [
+                     "No authorized real OpenAI-compatible BYOK test credential",
+                     "No authorized real Anthropic-native BYOK test credential",
+                     "No real-provider 401, 429, 5xx, timeout, and post-first-token failure timeline",
+                     "No shared multi-replica circuit state or half-open ownership evidence"
+                 ],
+    "credential_policy":  "BYOK_OR_AUTHORIZED_ORGANIZATION_ONLY"
+}

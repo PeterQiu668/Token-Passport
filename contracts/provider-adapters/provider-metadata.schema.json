@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://token-passport.local/contracts/provider-adapters/provider-metadata.schema.json",
+  "title": "ProviderMetadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["adapter", "attempts"],
+  "properties": {
+    "adapter": {"enum": ["openai_compatible", "anthropic_messages"]},
+    "attempts": {"type": "integer", "minimum": 1, "maximum": 3},
+    "request_id_fingerprint": {"type": "string", "pattern": "^sha256:[a-f0-9]{16}$"},
+    "rate_limit": {"$ref": "#/$defs/rateLimit"}
+  },
+  "$defs": {
+    "nonNegativeInteger": {"type": "integer", "minimum": 0},
+    "rateLimit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "retry_after_ms": {"$ref": "#/$defs/nonNegativeInteger"},
+        "requests_limit": {"$ref": "#/$defs/nonNegativeInteger"},
+        "requests_remaining": {"$ref": "#/$defs/nonNegativeInteger"},
+        "requests_reset": {"type": "string", "maxLength": 128},
+        "tokens_limit": {"$ref": "#/$defs/nonNegativeInteger"},
+        "tokens_remaining": {"$ref": "#/$defs/nonNegativeInteger"},
+        "tokens_reset": {"type": "string", "maxLength": 128},
+        "input_tokens_limit": {"$ref": "#/$defs/nonNegativeInteger"},
+        "input_tokens_remaining": {"$ref": "#/$defs/nonNegativeInteger"},
+        "input_tokens_reset": {"type": "string", "maxLength": 128},
+        "output_tokens_limit": {"$ref": "#/$defs/nonNegativeInteger"},
+        "output_tokens_remaining": {"$ref": "#/$defs/nonNegativeInteger"},
+        "output_tokens_reset": {"type": "string", "maxLength": 128}
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+apiVersion: passport.workbuddy.local/v1alpha1
+kind: PublicEdgeSecurityHeaders
+metadata:
+  name: passport-web-api-edge
+spec:
+  mode: production
+  tlsRedirect: required
+  headers:
+    Strict-Transport-Security: max-age=31536000; includeSubDomains
+    Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+    X-Content-Type-Options: nosniff
+    Referrer-Policy: no-referrer
+    Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+    Cross-Origin-Opener-Policy: same-origin
+    Cross-Origin-Resource-Policy: same-origin
+    X-Frame-Options: DENY
+  cookies:
+    secure: true
+    httpOnlySession: true
+    sameSite: Strict
+  cors:
+    wildcardOrigin: forbidden
+    allowCredentialsWithWildcard: forbidden
+    allowedOriginsReference: REPLACE_WITH_NON_SECRET_ORIGIN_ALLOWLIST_REFERENCE
+  cache:
+    authenticatedResponses: no-store

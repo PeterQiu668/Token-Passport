@@ -1,0 +1,18 @@
+{
+    "schema_version":  "token-passport-go-live-status-v1",
+    "stage":  2,
+    "checked_at":  "2026-09-01T02:41:42.0807938Z",
+    "status":  "PASS",
+    "non_blocking_work":  "PASS",
+    "acceptance":  {
+                       "AC-069":  "PASS",
+                       "AC-070":  "PASS",
+                       "AC-071":  "PASS"
+                   },
+    "evidence":  [
+                     "Real Redis atomic competition covered tenant, user, relay_key, IP, alias, and connection",
+                     "Strictest policy selection and Retry-After explanation passed",
+                     "Bounded concurrency, request body rejection, SSE cancellation, and fail-closed Redis behavior passed"
+                 ],
+    "boundary":  "No Stage 7 capacity claim"
+}

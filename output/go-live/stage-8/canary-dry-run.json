@@ -1,0 +1,11 @@
+{
+  "status": "BLOCKED",
+  "dry_run_status": "PASS",
+  "production_canary_status": "BLOCKED",
+  "production_rollback_status": "BLOCKED",
+  "stages_status": "PASS",
+  "rollback_plan_status": "PASS",
+  "schema_compatibility_plan_status": "PASS",
+  "production_actions_executed": false,
+  "reason": "PRODUCTION_CANARY_AND_ROLLBACK_NOT_EXECUTED"
+}

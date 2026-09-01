@@ -14,7 +14,7 @@ func newBrowserSessionHarness(t *testing.T) (*MemoryStore, http.Handler) {
 	t.Helper()
 	store, err := NewMemoryStore(MemoryStoreConfig{
 		MasterKey: bytes.Repeat([]byte{0x31}, 32), Pepper: bytes.Repeat([]byte{0x32}, 32),
-		KeyVersion: 1, MockProviderURL: "http://mock-provider:8090",
+		KeyVersion: 1, MockProviderURL: "http://mock-provider:8090", TrustedSessionProvisioning: true,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -150,7 +150,7 @@ func TestInvitedMemberRelayReachesOnlyOwnCandidates(t *testing.T) {
 	request.Header.Set("X-Token-Passport-User-ID", "different-member")
 	response = httptest.NewRecorder()
 	handler.ServeHTTP(response, request)
-	if response.Code != http.StatusOK || strings.Contains(response.Body.String(), "runtime-member") {
+	if response.Code != http.StatusForbidden || strings.Contains(response.Body.String(), "runtime-member") {
 		t.Fatalf("cross-user candidate leak status=%d body=%s", response.Code, response.Body.String())
 	}
 }

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://token-passport.local/contracts/provider-adapters/route.schema.json",
+  "title": "SelectedProviderRoute",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "route_id",
+    "provider_id",
+    "connection_id",
+    "model",
+    "target_url",
+    "credential_grant",
+    "reservation_id",
+    "reservation_amount"
+  ],
+  "properties": {
+    "route_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "provider_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "adapter": {"enum": ["openai_compatible", "anthropic_messages"]},
+    "connection_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "model": {"type": "string", "minLength": 1, "maxLength": 256},
+    "target_url": {"type": "string", "format": "uri", "maxLength": 2048},
+    "credential_grant": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "description": "One-time owner-bound grant. A raw provider API key is forbidden."
+    },
+    "reservation_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "reservation_amount": {"type": "integer", "minimum": 1},
+    "reason": {"type": "string", "maxLength": 512}
+  },
+  "anyOf": [
+    {"properties": {"provider_id": {"const": "mock-free"}}},
+    {"required": ["adapter"]}
+  ]
+}

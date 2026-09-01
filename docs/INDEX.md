@@ -33,6 +33,8 @@ re-verified against provider documentation before implementation.
 - Release 0 operational console: `../apps/web/`
 - Release 0 verification report: `../output/release0-verification.md`
 - Release 0 trial runbook: `TRIAL_RUN_2026-08-29.md`
+- Public SaaS go-live master plan: `plans/active/public-saas-go-live-master-plan-2026-08-29.md`
+- Public SaaS go-live acceptance matrix: `GO_LIVE_TEST_MATRIX.md`
 - V4-to-console parity record: `UI_PARITY_DIFF_2026-08-28.md`
 - Historical prototypes: `../src/prototype.html`, `../src/prototype-v3.html`
 - Rendered preview screenshots: `../previews/`

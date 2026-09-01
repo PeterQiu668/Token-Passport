@@ -1,0 +1,63 @@
+{
+  "request_id": "req_fixture_12345678",
+  "tenant_id": "tenant_fixture",
+  "user_id": "user_fixture",
+  "ingress_protocol": "openai_responses",
+  "model_alias": "smart-auto",
+  "blocks": [
+    {
+      "role": "system",
+      "type": "text",
+      "text": "Answer with verified facts."
+    },
+    {
+      "role": "user",
+      "type": "text",
+      "text": "Check the weather."
+    },
+    {
+      "role": "assistant",
+      "type": "tool_call",
+      "tool_call_id": "call_weather",
+      "tool_name": "get_weather",
+      "arguments": {
+        "city": "Shenzhen"
+      }
+    },
+    {
+      "role": "tool",
+      "type": "tool_result",
+      "tool_call_id": "call_weather",
+      "content": {
+        "temperature_c": 28
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "get_weather",
+      "description": "Return current weather.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ]
+      }
+    }
+  ],
+  "stream": true,
+  "max_output_tokens": 256,
+  "policy": {
+    "free_only": true,
+    "max_cost_microunits": 0,
+    "compatibility_mode": "strict",
+    "deadline_ms": 30000,
+    "max_attempts": 3,
+    "training_allowed": false
+  }
+}

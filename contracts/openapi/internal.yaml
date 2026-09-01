@@ -92,7 +92,7 @@ components:
       properties:
         tenant_id: {type: string}
         user_id: {type: string}
-        role: {enum: [owner, admin, member, auditor, platform_ops, security_admin]}
+        role: {enum: [owner, admin, member, platform_ops]}
     RouteDecision:
       type: object
       additionalProperties: false

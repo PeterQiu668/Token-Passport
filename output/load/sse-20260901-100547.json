@@ -1,0 +1,119 @@
+{
+  "schema_version": "release0-load-v1",
+  "mode": "sse",
+  "profile": "quick-preflight",
+  "started_at": "2026-09-01T02:05:48.3227562Z",
+  "finished_at": "2026-09-01T02:05:53.4105061Z",
+  "elapsed_seconds": 5.0877499,
+  "target": {
+    "rps": 500,
+    "workers": 768,
+    "concurrency": 10,
+    "duration_seconds": 5
+  },
+  "achieved_rps": 51.69279252504137,
+  "requests": {
+    "total": 263,
+    "succeeded": 263,
+    "failed": 0,
+    "error_rate": 0,
+    "bytes_read": 606478,
+    "max_in_flight": 10,
+    "status_codes": {
+      "200": 263
+    },
+    "errors": {},
+    "latency": {
+      "p50_ms": 166,
+      "p95_ms": 349,
+      "p99_ms": 492,
+      "max_ms": 512
+    }
+  },
+  "thresholds": {
+    "max_error_rate": 0.01,
+    "max_p95_ms": 5000,
+    "minimum_rate_ratio": 0.9,
+    "max_memory_growth_percent": 30,
+    "minimum_memory_growth_bytes_before_percent_gate": 134217728,
+    "max_goroutine_growth_percent": 20,
+    "minimum_goroutine_growth_before_percent_gate": 8,
+    "max_fd_growth_percent": 20,
+    "minimum_fd_or_handle_growth_before_percent_gate": 128
+  },
+  "resource_samples": [
+    {
+      "at": "2026-09-01T02:05:48.3227562Z",
+      "load_process_goroutines": 4,
+      "load_process_fd_or_handles": 109,
+      "load_process_fd_metric": "windows_handle",
+      "container_memory_bytes": 0,
+      "containers": null
+    },
+    {
+      "at": "2026-09-01T02:05:49.3256325Z",
+      "load_process_goroutines": 34,
+      "load_process_fd_or_handles": 141,
+      "load_process_fd_metric": "windows_handle",
+      "container_memory_bytes": 0,
+      "containers": null
+    },
+    {
+      "at": "2026-09-01T02:05:50.3252106Z",
+      "load_process_goroutines": 34,
+      "load_process_fd_or_handles": 143,
+      "load_process_fd_metric": "windows_handle",
+      "container_memory_bytes": 0,
+      "containers": null
+    },
+    {
+      "at": "2026-09-01T02:05:51.3265479Z",
+      "load_process_goroutines": 34,
+      "load_process_fd_or_handles": 143,
+      "load_process_fd_metric": "windows_handle",
+      "container_memory_bytes": 0,
+      "containers": null
+    },
+    {
+      "at": "2026-09-01T02:05:52.3253346Z",
+      "load_process_goroutines": 34,
+      "load_process_fd_or_handles": 151,
+      "load_process_fd_metric": "windows_handle",
+      "container_memory_bytes": 0,
+      "containers": null
+    },
+    {
+      "at": "2026-09-01T02:05:53.3251221Z",
+      "load_process_goroutines": 34,
+      "load_process_fd_or_handles": 159,
+      "load_process_fd_metric": "windows_handle",
+      "container_memory_bytes": 0,
+      "containers": null
+    },
+    {
+      "at": "2026-09-01T02:05:54.4129457Z",
+      "load_process_goroutines": 1,
+      "load_process_fd_or_handles": 148,
+      "load_process_fd_metric": "windows_handle",
+      "container_memory_bytes": 0,
+      "containers": null
+    }
+  ],
+  "resource_trend": {
+    "container_memory_start_bytes": 0,
+    "container_memory_end_bytes": 0,
+    "container_memory_growth_bytes": 0,
+    "container_memory_growth_percent": 0,
+    "load_process_goroutines_start": 4,
+    "load_process_goroutines_end": 1,
+    "load_process_goroutine_growth": -3,
+    "load_process_goroutine_growth_percent": -75,
+    "load_process_fd_or_handles_start": 109,
+    "load_process_fd_or_handles_end": 148,
+    "load_process_fd_or_handles_growth": 39,
+    "load_process_fd_or_handles_growth_percent": 35.77981651376147
+  },
+  "docker_metrics_mode": "best_effort",
+  "passed": true,
+  "violations": []
+}

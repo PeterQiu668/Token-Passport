@@ -1,0 +1,2 @@
+go vet ./services/gateway/... exit_code=0; diagnostics=none
+Archived from the single Stage 2 gate execution recorded by stage2-gate-20260901-084223.json.

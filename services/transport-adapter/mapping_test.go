@@ -47,7 +47,7 @@ func TestMapCanonicalRequestPreservesImageURL(t *testing.T) {
 }
 
 func TestEventsFromResponseMapsTextToolAndUsage(t *testing.T) {
-	response := openAIResponse{Usage: openAIUsage{PromptTokens: 10, CompletionTokens: 4, CachedTokens: 2}}
+	response := openAIResponse{Usage: &openAIUsage{PromptTokens: 10, CompletionTokens: 4, CachedTokens: 2}}
 	response.Choices = append(response.Choices, struct {
 		Message openAIMessage `json:"message"`
 	}{Message: openAIMessage{

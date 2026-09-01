@@ -1,0 +1,151 @@
+{
+    "schema_version":  "token-passport-stage-1-8-matrix-v1",
+    "checked_at":  "2026-09-01T02:42:30.9992359Z",
+    "overall_status":  "BLOCKED",
+    "public_saas_decision":  "NO_GO",
+    "local_release0_quick_gate":  "PASS",
+    "local_trial_scope":  "L0_INTERNAL_ONLY",
+    "non_blocked_work_across_stages":  "PASS",
+    "prerequisite_stage_0":  {
+                                 "status":  "BLOCKED",
+                                 "blockers":  [
+                                                  "AC-061 public supply-chain policy is not closed",
+                                                  "AC-062 migration rollback evidence is incomplete and allocated migrations 0007/0008 are not implemented"
+                                              ]
+                             },
+    "stages":  [
+                   {
+                       "stage":  1,
+                       "status":  "BLOCKED",
+                       "non_blocked_work":  "PASS",
+                       "passed":  [
+                                      "AC-063",
+                                      "AC-064",
+                                      "AC-065",
+                                      "AC-066"
+                                  ],
+                       "blocked":  [
+                                       "AC-067 multi-replica session/logout",
+                                       "AC-068 browser/admin MFA plus production boundary"
+                                   ],
+                       "evidence":  "output/go-live/stage-1/latest.json"
+                   },
+                   {
+                       "stage":  2,
+                       "status":  "PASS",
+                       "non_blocked_work":  "PASS",
+                       "passed":  [
+                                      "AC-069",
+                                      "AC-070",
+                                      "AC-071"
+                                  ],
+                       "blocked":  [
+
+                                   ],
+                       "evidence":  "output/go-live/stage-2/latest.json"
+                   },
+                   {
+                       "stage":  3,
+                       "status":  "BLOCKED",
+                       "non_blocked_work":  "PASS",
+                       "passed":  [
+                                      "AC-074"
+                                  ],
+                       "blocked":  [
+                                       "AC-072",
+                                       "AC-073",
+                                       "AC-075",
+                                       "AC-076",
+                                       "AC-077"
+                                   ],
+                       "evidence":  "output/go-live/stage-3/latest.json"
+                   },
+                   {
+                       "stage":  4,
+                       "status":  "BLOCKED",
+                       "non_blocked_work":  "PASS",
+                       "passed":  [
+                                      "Local MFA and security contracts"
+                                  ],
+                       "blocked":  [
+                                       "AC-068",
+                                       "AC-078",
+                                       "AC-079",
+                                       "AC-080",
+                                       "AC-081"
+                                   ],
+                       "evidence":  "output/go-live/stage-4/latest.json"
+                   },
+                   {
+                       "stage":  5,
+                       "status":  "BLOCKED",
+                       "non_blocked_work":  "PASS",
+                       "passed":  [
+                                      "Local restore and data reliability contracts"
+                                  ],
+                       "blocked":  [
+                                       "AC-082",
+                                       "AC-083",
+                                       "AC-084",
+                                       "AC-085"
+                                   ],
+                       "evidence":  "output/go-live/stage-5/latest.json"
+                   },
+                   {
+                       "stage":  6,
+                       "status":  "BLOCKED",
+                       "non_blocked_work":  "PASS",
+                       "passed":  [
+                                      "Static observability, dry-run incident and rollback"
+                                  ],
+                       "blocked":  [
+                                       "AC-086",
+                                       "AC-087",
+                                       "AC-088",
+                                       "AC-089"
+                                   ],
+                       "evidence":  "output/go-live/stage-6/latest.json"
+                   },
+                   {
+                       "stage":  7,
+                       "status":  "BLOCKED",
+                       "non_blocked_work":  "PASS",
+                       "passed":  [
+                                      "Local 25-request nonstream and 10-connection SSE preflight"
+                                  ],
+                       "blocked":  [
+                                       "AC-043",
+                                       "AC-044",
+                                       "AC-045",
+                                       "AC-046",
+                                       "AC-090",
+                                       "AC-091",
+                                       "AC-092"
+                                   ],
+                       "evidence":  "output/go-live/stage-7/latest.json"
+                   },
+                   {
+                       "stage":  8,
+                       "status":  "BLOCKED",
+                       "non_blocked_work":  "PASS",
+                       "passed":  [
+                                      "Compliance tooling, AUP/terms/privacy/canary drafts, repository secret scan"
+                                  ],
+                       "blocked":  [
+                                       "AC-093",
+                                       "AC-094",
+                                       "AC-095",
+                                       "AC-096",
+                                       "AC-097"
+                                   ],
+                       "evidence":  "output/go-live/stage-8/latest.json"
+                   }
+               ],
+    "external_blockers":  [
+                              "Authorized real OpenAI-compatible and Anthropic-native Provider credentials supplied only through an approved secret manager",
+                              "Production KMS/Vault, issued mTLS identities, HTTPS edge, WAF and alert delivery",
+                              "PostgreSQL and Redis HA plus multi-replica load balancer environment",
+                              "4 vCPU/8GB formal 500 RPS, 1000 SSE and two-hour soak environment",
+                              "License unknown and copyleft legal review, Provider commercial authorization and privacy/Canary signoff"
+                          ]
+}

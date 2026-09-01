@@ -1,0 +1,66 @@
+﻿{
+    "schema_version":  1,
+    "exercise":  "p1-tabletop",
+    "mode":  "dry-run",
+    "scenario":  "telemetry-exposure",
+    "generated_at_utc":  "2026-09-01T02:42:55.8472139Z",
+    "dry_run_status":  "PASS",
+    "ac_089":  "BLOCKED",
+    "production_actions_executed":  false,
+    "notification_delivered":  false,
+    "roles":  [
+                  "incident_commander",
+                  "operations_lead",
+                  "security_lead",
+                  "communications_lead",
+                  "scribe"
+              ],
+    "steps":  [
+                  {
+                      "evidence":  "incident timeline entry",
+                      "owner":  "incident_commander",
+                      "minute":  0,
+                      "action":  "declare P1 and freeze unrelated changes"
+                  },
+                  {
+                      "evidence":  "approved containment decision",
+                      "owner":  "operations_lead",
+                      "minute":  5,
+                      "action":  "select narrow reversible containment"
+                  },
+                  {
+                      "evidence":  "sanitized custody record",
+                      "owner":  "security_lead",
+                      "minute":  8,
+                      "action":  "bound exposure and begin evidence custody"
+                  },
+                  {
+                      "evidence":  "message draft without customer content",
+                      "owner":  "communications_lead",
+                      "minute":  10,
+                      "action":  "prepare first internal update"
+                  },
+                  {
+                      "evidence":  "decision and next checkpoint",
+                      "owner":  "incident_commander",
+                      "minute":  15,
+                      "action":  "review containment and next update"
+                  },
+                  {
+                      "evidence":  "exercise closeout",
+                      "owner":  "scribe",
+                      "minute":  30,
+                      "action":  "record recovery criteria and review owners"
+                  }
+              ],
+    "blockers":  [
+                     "BLOCKED_REAL_ONCALL_PARTICIPANTS",
+                     "BLOCKED_REAL_ALERT_DELIVERY",
+                     "BLOCKED_PRODUCTION_ROLLBACK"
+                 ],
+    "runbooks":  [
+                     "observability/runbooks/INCIDENT_RESPONSE.md",
+                     "observability/runbooks/COMMUNICATIONS.md",
+                     "observability/runbooks/EVIDENCE_PRESERVATION.md"
+                 ]
+}

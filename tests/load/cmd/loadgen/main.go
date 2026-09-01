@@ -197,7 +197,7 @@ func dockerMode(required bool) string {
 	if required {
 		return "required_fail_closed"
 	}
-	return "best_effort"
+	return "disabled_functional_preflight"
 }
 
 func writeReport(path string, report loadReport) error {

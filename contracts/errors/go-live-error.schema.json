@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://token-passport.local/contracts/errors/go-live-error.schema.json",
+  "title": "GoLivePassportErrorCode",
+  "type": "string",
+  "enum": [
+    "TENANT_DISABLED",
+    "MEMBERSHIP_DISABLED",
+    "INVITATION_INVALID",
+    "INVITATION_EXPIRED",
+    "LAST_OWNER_REQUIRED",
+    "SESSION_INVALID",
+    "SESSION_EXPIRED",
+    "MFA_REQUIRED",
+    "MFA_INVALID",
+    "RATE_LIMITED",
+    "CONCURRENCY_LIMITED",
+    "REQUEST_TOO_LARGE"
+  ]
+}

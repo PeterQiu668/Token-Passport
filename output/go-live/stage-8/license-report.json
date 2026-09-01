@@ -1,0 +1,625 @@
+{
+  "status": "BLOCKED",
+  "inventory_status": "PASS",
+  "normalization_status": "PASS",
+  "unknown_zero_status": "BLOCKED",
+  "human_signoff_status": "BLOCKED",
+  "source_manifest_sha256": "655fb78eada6dab77b22843a7731d014daa72b891fcf3ed62420841551c4acff",
+  "documents": 10,
+  "packages": 378,
+  "normalized_license_counts": {
+    "Apache-2.0": 25,
+    "Artistic-2.0": 1,
+    "BSD-2-Clause AND GPL-2.0-or-later": 1,
+    "BSD-2-Clause": 7,
+    "BSD-3-Clause AND GPL-2.0-or-later": 2,
+    "BSD-3-Clause": 4,
+    "BSD-3-Clause-Attribution AND BSD-4-Clause": 1,
+    "BlueOak-1.0.0": 8,
+    "CC-BY-3.0": 1,
+    "CC0-1.0": 1,
+    "GPL-2.0-only": 56,
+    "GPL-2.0-or-later AND 0BSD AND LGPL-2.1-or-later": 1,
+    "GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT": 1,
+    "GPL-2.0-or-later AND LGPL-2.0-or-later": 1,
+    "GPL-2.0-or-later AND LGPL-2.1-or-later": 7,
+    "GPL-2.0-or-later": 1,
+    "GPL-3.0-or-later": 3,
+    "ICU": 2,
+    "ISC": 90,
+    "MIT AND BSD-2-Clause AND GPL-2.0-or-later": 7,
+    "MIT": 104,
+    "MPL-2.0 AND MIT": 8,
+    "OLDAP-2.8": 1,
+    "UNKNOWN": 35,
+    "X11": 3,
+    "Zlib": 7
+  },
+  "unknown_count": 35,
+  "unknown": [
+    {
+      "document": "go-modules.spdx.json",
+      "package": "github.com/cespare/xxhash/v2"
+    },
+    {
+      "document": "go-modules.spdx.json",
+      "package": "github.com/jackc/pgpassfile"
+    },
+    {
+      "document": "go-modules.spdx.json",
+      "package": "github.com/jackc/pgservicefile"
+    },
+    {
+      "document": "go-modules.spdx.json",
+      "package": "github.com/jackc/pgx/v5"
+    },
+    {
+      "document": "go-modules.spdx.json",
+      "package": "github.com/jackc/puddle/v2"
+    },
+    {
+      "document": "go-modules.spdx.json",
+      "package": "github.com/redis/go-redis/v9"
+    },
+    {
+      "document": "go-modules.spdx.json",
+      "package": "github.com/workbuddy/token-passport"
+    },
+    {
+      "document": "go-modules.spdx.json",
+      "package": "go.uber.org/atomic"
+    },
+    {
+      "document": "go-modules.spdx.json",
+      "package": "golang.org/x/sync"
+    },
+    {
+      "document": "go-modules.spdx.json",
+      "package": "golang.org/x/sys"
+    },
+    {
+      "document": "go-modules.spdx.json",
+      "package": "golang.org/x/text"
+    },
+    {
+      "document": "node-packages.spdx.json",
+      "package": "@token-passport/web"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": ".postgresql-rundeps"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "github.com/moby/sys/user"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "github.com/tianon/gosu"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "golang.org/x/sys"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "tzdata"
+    },
+    {
+      "document": "sha256_3e687d8cf2199daafdaa3dced81ecb49865ae38ca5adbc472afa894ab2c56f65.spdx.json",
+      "package": "github.com/cespare/xxhash/v2"
+    },
+    {
+      "document": "sha256_3e687d8cf2199daafdaa3dced81ecb49865ae38ca5adbc472afa894ab2c56f65.spdx.json",
+      "package": "github.com/jackc/pgpassfile"
+    },
+    {
+      "document": "sha256_3e687d8cf2199daafdaa3dced81ecb49865ae38ca5adbc472afa894ab2c56f65.spdx.json",
+      "package": "github.com/jackc/pgservicefile"
+    },
+    {
+      "document": "sha256_3e687d8cf2199daafdaa3dced81ecb49865ae38ca5adbc472afa894ab2c56f65.spdx.json",
+      "package": "github.com/jackc/pgx/v5"
+    },
+    {
+      "document": "sha256_3e687d8cf2199daafdaa3dced81ecb49865ae38ca5adbc472afa894ab2c56f65.spdx.json",
+      "package": "github.com/jackc/puddle/v2"
+    },
+    {
+      "document": "sha256_3e687d8cf2199daafdaa3dced81ecb49865ae38ca5adbc472afa894ab2c56f65.spdx.json",
+      "package": "github.com/redis/go-redis/v9"
+    },
+    {
+      "document": "sha256_3e687d8cf2199daafdaa3dced81ecb49865ae38ca5adbc472afa894ab2c56f65.spdx.json",
+      "package": "github.com/workbuddy/token-passport"
+    },
+    {
+      "document": "sha256_3e687d8cf2199daafdaa3dced81ecb49865ae38ca5adbc472afa894ab2c56f65.spdx.json",
+      "package": "go.uber.org/atomic"
+    },
+    {
+      "document": "sha256_3e687d8cf2199daafdaa3dced81ecb49865ae38ca5adbc472afa894ab2c56f65.spdx.json",
+      "package": "golang.org/x/sync"
+    },
+    {
+      "document": "sha256_3e687d8cf2199daafdaa3dced81ecb49865ae38ca5adbc472afa894ab2c56f65.spdx.json",
+      "package": "golang.org/x/sys"
+    },
+    {
+      "document": "sha256_3e687d8cf2199daafdaa3dced81ecb49865ae38ca5adbc472afa894ab2c56f65.spdx.json",
+      "package": "golang.org/x/text"
+    },
+    {
+      "document": "sha256_9580a9b159f18ddccf6b005e3d6109feacc0c1df5bd0c8da00f7c175ffd6f0a2.spdx.json",
+      "package": "github.com/workbuddy/token-passport"
+    },
+    {
+      "document": "sha256_a1655aa2eb95ada03424f4225913f7064539b4106892c276a37e04a4af424d4e.spdx.json",
+      "package": "github.com/workbuddy/token-passport"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": ".redis-rundeps"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "tzdata"
+    },
+    {
+      "document": "sha256_c274a153e65cadbe68d1e214ffa12b23c2b60dca38d5e58a67663ecbf08ca299.spdx.json",
+      "package": "github.com/workbuddy/token-passport"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "qrcode-terminal"
+    },
+    {
+      "document": "sha256_f575b4d5649fbaffea01a722309015c2ca1bc1abbfd3e4c27e16f4f881b49eb8.spdx.json",
+      "package": "github.com/workbuddy/token-passport"
+    }
+  ],
+  "copyleft_review_count": 88,
+  "copyleft_review": [
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "alpine-baselayout",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "alpine-baselayout-data",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "apk-tools",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "bash",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "busybox",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "busybox-binsh",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "ca-certificates-bundle",
+      "license": "MPL-2.0 AND MIT"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "gdbm",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "keyutils-libs",
+      "license": "GPL-2.0-or-later AND LGPL-2.0-or-later"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "libapk",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "libcom_err",
+      "license": "GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "libgcc",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "libstdc++",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "lz4-libs",
+      "license": "BSD-2-Clause AND GPL-2.0-or-later"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "musl-utils",
+      "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "readline",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "scanelf",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "ssl_client",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "xz-libs",
+      "license": "GPL-2.0-or-later AND 0BSD AND LGPL-2.1-or-later"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "zstd",
+      "license": "BSD-3-Clause AND GPL-2.0-or-later"
+    },
+    {
+      "document": "sha256_2df35bd2a39d99e88e17a5612dd2f12218e13cae304a6876625838c568438f28.spdx.json",
+      "package": "zstd-libs",
+      "license": "BSD-3-Clause AND GPL-2.0-or-later"
+    },
+    {
+      "document": "sha256_9580a9b159f18ddccf6b005e3d6109feacc0c1df5bd0c8da00f7c175ffd6f0a2.spdx.json",
+      "package": "alpine-baselayout",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_9580a9b159f18ddccf6b005e3d6109feacc0c1df5bd0c8da00f7c175ffd6f0a2.spdx.json",
+      "package": "alpine-baselayout-data",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_9580a9b159f18ddccf6b005e3d6109feacc0c1df5bd0c8da00f7c175ffd6f0a2.spdx.json",
+      "package": "apk-tools",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_9580a9b159f18ddccf6b005e3d6109feacc0c1df5bd0c8da00f7c175ffd6f0a2.spdx.json",
+      "package": "busybox",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_9580a9b159f18ddccf6b005e3d6109feacc0c1df5bd0c8da00f7c175ffd6f0a2.spdx.json",
+      "package": "busybox-binsh",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_9580a9b159f18ddccf6b005e3d6109feacc0c1df5bd0c8da00f7c175ffd6f0a2.spdx.json",
+      "package": "ca-certificates",
+      "license": "MPL-2.0 AND MIT"
+    },
+    {
+      "document": "sha256_9580a9b159f18ddccf6b005e3d6109feacc0c1df5bd0c8da00f7c175ffd6f0a2.spdx.json",
+      "package": "ca-certificates-bundle",
+      "license": "MPL-2.0 AND MIT"
+    },
+    {
+      "document": "sha256_9580a9b159f18ddccf6b005e3d6109feacc0c1df5bd0c8da00f7c175ffd6f0a2.spdx.json",
+      "package": "libapk",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_9580a9b159f18ddccf6b005e3d6109feacc0c1df5bd0c8da00f7c175ffd6f0a2.spdx.json",
+      "package": "musl-utils",
+      "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later"
+    },
+    {
+      "document": "sha256_9580a9b159f18ddccf6b005e3d6109feacc0c1df5bd0c8da00f7c175ffd6f0a2.spdx.json",
+      "package": "scanelf",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_9580a9b159f18ddccf6b005e3d6109feacc0c1df5bd0c8da00f7c175ffd6f0a2.spdx.json",
+      "package": "ssl_client",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_a1655aa2eb95ada03424f4225913f7064539b4106892c276a37e04a4af424d4e.spdx.json",
+      "package": "alpine-baselayout",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_a1655aa2eb95ada03424f4225913f7064539b4106892c276a37e04a4af424d4e.spdx.json",
+      "package": "alpine-baselayout-data",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_a1655aa2eb95ada03424f4225913f7064539b4106892c276a37e04a4af424d4e.spdx.json",
+      "package": "apk-tools",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_a1655aa2eb95ada03424f4225913f7064539b4106892c276a37e04a4af424d4e.spdx.json",
+      "package": "busybox",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_a1655aa2eb95ada03424f4225913f7064539b4106892c276a37e04a4af424d4e.spdx.json",
+      "package": "busybox-binsh",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_a1655aa2eb95ada03424f4225913f7064539b4106892c276a37e04a4af424d4e.spdx.json",
+      "package": "ca-certificates-bundle",
+      "license": "MPL-2.0 AND MIT"
+    },
+    {
+      "document": "sha256_a1655aa2eb95ada03424f4225913f7064539b4106892c276a37e04a4af424d4e.spdx.json",
+      "package": "libapk2",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_a1655aa2eb95ada03424f4225913f7064539b4106892c276a37e04a4af424d4e.spdx.json",
+      "package": "musl-utils",
+      "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later"
+    },
+    {
+      "document": "sha256_a1655aa2eb95ada03424f4225913f7064539b4106892c276a37e04a4af424d4e.spdx.json",
+      "package": "scanelf",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_a1655aa2eb95ada03424f4225913f7064539b4106892c276a37e04a4af424d4e.spdx.json",
+      "package": "ssl_client",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "alpine-baselayout",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "alpine-baselayout-data",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "apk-tools",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "busybox",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "busybox-binsh",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "ca-certificates-bundle",
+      "license": "MPL-2.0 AND MIT"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "libapk",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "libcap-ng",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "libgcc",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "libstdc++",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "musl-utils",
+      "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "scanelf",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "setpriv",
+      "license": "GPL-2.0-or-later"
+    },
+    {
+      "document": "sha256_becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576.spdx.json",
+      "package": "ssl_client",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_c274a153e65cadbe68d1e214ffa12b23c2b60dca38d5e58a67663ecbf08ca299.spdx.json",
+      "package": "alpine-baselayout",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_c274a153e65cadbe68d1e214ffa12b23c2b60dca38d5e58a67663ecbf08ca299.spdx.json",
+      "package": "alpine-baselayout-data",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_c274a153e65cadbe68d1e214ffa12b23c2b60dca38d5e58a67663ecbf08ca299.spdx.json",
+      "package": "apk-tools",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_c274a153e65cadbe68d1e214ffa12b23c2b60dca38d5e58a67663ecbf08ca299.spdx.json",
+      "package": "busybox",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_c274a153e65cadbe68d1e214ffa12b23c2b60dca38d5e58a67663ecbf08ca299.spdx.json",
+      "package": "busybox-binsh",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_c274a153e65cadbe68d1e214ffa12b23c2b60dca38d5e58a67663ecbf08ca299.spdx.json",
+      "package": "ca-certificates-bundle",
+      "license": "MPL-2.0 AND MIT"
+    },
+    {
+      "document": "sha256_c274a153e65cadbe68d1e214ffa12b23c2b60dca38d5e58a67663ecbf08ca299.spdx.json",
+      "package": "libapk2",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_c274a153e65cadbe68d1e214ffa12b23c2b60dca38d5e58a67663ecbf08ca299.spdx.json",
+      "package": "musl-utils",
+      "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later"
+    },
+    {
+      "document": "sha256_c274a153e65cadbe68d1e214ffa12b23c2b60dca38d5e58a67663ecbf08ca299.spdx.json",
+      "package": "scanelf",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_c274a153e65cadbe68d1e214ffa12b23c2b60dca38d5e58a67663ecbf08ca299.spdx.json",
+      "package": "ssl_client",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "alpine-baselayout",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "alpine-baselayout-data",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "apk-tools",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "busybox",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "busybox-binsh",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "ca-certificates-bundle",
+      "license": "MPL-2.0 AND MIT"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "libapk",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "libgcc",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "libstdc++",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "musl-utils",
+      "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "scanelf",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_e81221c5307276a35b1901d9c1737ced89033a4b53fe8ef3ac6a2360c2dad483.spdx.json",
+      "package": "ssl_client",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_f575b4d5649fbaffea01a722309015c2ca1bc1abbfd3e4c27e16f4f881b49eb8.spdx.json",
+      "package": "alpine-baselayout",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_f575b4d5649fbaffea01a722309015c2ca1bc1abbfd3e4c27e16f4f881b49eb8.spdx.json",
+      "package": "alpine-baselayout-data",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_f575b4d5649fbaffea01a722309015c2ca1bc1abbfd3e4c27e16f4f881b49eb8.spdx.json",
+      "package": "apk-tools",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_f575b4d5649fbaffea01a722309015c2ca1bc1abbfd3e4c27e16f4f881b49eb8.spdx.json",
+      "package": "busybox",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_f575b4d5649fbaffea01a722309015c2ca1bc1abbfd3e4c27e16f4f881b49eb8.spdx.json",
+      "package": "busybox-binsh",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_f575b4d5649fbaffea01a722309015c2ca1bc1abbfd3e4c27e16f4f881b49eb8.spdx.json",
+      "package": "ca-certificates-bundle",
+      "license": "MPL-2.0 AND MIT"
+    },
+    {
+      "document": "sha256_f575b4d5649fbaffea01a722309015c2ca1bc1abbfd3e4c27e16f4f881b49eb8.spdx.json",
+      "package": "libapk",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_f575b4d5649fbaffea01a722309015c2ca1bc1abbfd3e4c27e16f4f881b49eb8.spdx.json",
+      "package": "musl-utils",
+      "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later"
+    },
+    {
+      "document": "sha256_f575b4d5649fbaffea01a722309015c2ca1bc1abbfd3e4c27e16f4f881b49eb8.spdx.json",
+      "package": "scanelf",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "document": "sha256_f575b4d5649fbaffea01a722309015c2ca1bc1abbfd3e4c27e16f4f881b49eb8.spdx.json",
+      "package": "ssl_client",
+      "license": "GPL-2.0-only"
+    }
+  ],
+  "reason": "UNKNOWN_LICENSES_AND_HUMAN_DISTRIBUTION_REVIEW_OPEN"
+}

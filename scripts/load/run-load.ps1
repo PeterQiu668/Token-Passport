@@ -77,7 +77,6 @@ function Invoke-LoadProfile {
 }
 
 function Start-TestQuotaLease {
-  if ($Quick) { return $null }
   if (-not $env:TP_INTERNAL_SERVICE_TOKEN) {
     $EnvFile = Join-Path $Root '.env'
     $Line = Get-Content -LiteralPath $EnvFile | Where-Object { $_ -match '^TP_INTERNAL_SERVICE_TOKEN=' } | Select-Object -First 1

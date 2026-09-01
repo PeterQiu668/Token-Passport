@@ -1,0 +1,38 @@
+﻿{
+    "schema_version":  1,
+    "exercise":  "rollback",
+    "mode":  "dry-run",
+    "change_id":  "CHANGE-DRY-RUN",
+    "generated_at_utc":  "2026-09-01T02:42:56.0823182Z",
+    "dry_run_status":  "PASS",
+    "ac_089":  "BLOCKED",
+    "production_actions_executed":  false,
+    "current_digest":  "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "target_digest":  "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "preconditions":  [
+                          "named incident or change and approver",
+                          "target is last approved immutable release",
+                          "schema is backward compatible or forward-fix is approved",
+                          "baseline metrics and ledger state captured",
+                          "abort threshold and restore-forward owner recorded"
+                      ],
+    "planned_steps":  [
+                          "freeze unrelated changes",
+                          "shift a bounded traffic slice using the approved deployment system",
+                          "verify health, tenant isolation, admission, receipts and SSE",
+                          "increase traffic only while safety thresholds remain acceptable",
+                          "preserve deployment events, metrics and approvals",
+                          "record final traffic state and incident commander decision"
+                      ],
+    "abort_conditions":  [
+                             "cross-tenant or credential isolation signal",
+                             "quota mismatch or unintended paid dispatch",
+                             "error rate or latency exceeds approved threshold",
+                             "receipt, session or SSE consistency regression"
+                         ],
+    "blockers":  [
+                     "BLOCKED_APPROVED_PRODUCTION_ENVIRONMENT",
+                     "BLOCKED_PRODUCTION_ROLLBACK"
+                 ],
+    "runbook":  "observability/runbooks/ROLLBACK.md"
+}

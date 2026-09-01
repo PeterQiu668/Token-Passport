@@ -1,0 +1,36 @@
+apiVersion: passport.workbuddy.local/v1alpha1
+kind: EnvelopeEncryptionPolicy
+metadata:
+  name: provider-credential-envelope
+spec:
+  mode: production
+  provider: REPLACE_WITH_APPROVED_KMS_OR_VAULT_TRANSIT
+  keyReference: REPLACE_WITH_NON_SECRET_KEY_REFERENCE
+  failClosed: true
+  plaintextPersistence: forbidden
+  plaintextLogging: forbidden
+  decryptors:
+    - service: transport-adapter
+      operations: [decrypt]
+  deniedDecryptors:
+    - gateway
+    - policy
+    - web
+    - control-api
+  envelope:
+    kekPurpose: wrap-tenant-dek
+    dekScope: tenant
+    dataAlgorithm: AES-256-GCM
+    aadFields: [environment, tenant_id, credential_id, key_version]
+    storedFields: [ciphertext, nonce, wrapped_dek, kek_version, dek_version]
+  availability:
+    kmsUnavailable: deny-before-dispatch
+    permissionDenied: deny-before-dispatch
+    unknownKeyVersion: deny-before-dispatch
+    localFallback: forbidden
+  rotation:
+    dualReadSingleWrite: true
+    activeWriteVersionCount: 1
+    oldVersionReadWindow: bounded
+    revokeAfterRewrap: true
+    auditEvents: [rotation_planned, write_version_activated, rewrap_completed, old_version_revoked]

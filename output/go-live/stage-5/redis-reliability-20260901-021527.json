@@ -1,0 +1,31 @@
+﻿{
+    "schema_version":  "stage5-redis-reliability-v1",
+    "status":  "PASS",
+    "scope":  "local_single_node_configuration_and_fail_closed_regression",
+    "checked_at":  "2026-09-01T02:16:20.7161394+00:00",
+    "aof":  {
+                "appendonly":  "yes",
+                "appendfsync":  "everysec",
+                "save_policy_present":  true,
+                "passed":  true
+            },
+    "fail_closed":  {
+                        "regression_exit_code":  0,
+                        "tests":  [
+                                      "TestAdmissionBackendFailureFailsClosedBeforeRoute",
+                                      "TestStage2RedisFailureFailsClosedIntegration"
+                                  ],
+                        "passed":  true,
+                        "upstream_dispatch_must_remain_zero":  true
+                    },
+    "ha":  {
+               "status":  "BLOCKED_SINGLE_NODE_LOCAL_REDIS",
+               "automatic_failover_tested":  false,
+               "ledger_reconciliation_tested":  false
+           },
+    "safety":  {
+                   "credentials_recorded":  false,
+                   "redis_values_read":  false,
+                   "volume_deleted":  false
+               }
+}

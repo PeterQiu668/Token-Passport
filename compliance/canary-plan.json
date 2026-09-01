@@ -1,0 +1,15 @@
+{
+  "schema_version": "canary-plan-v1",
+  "mode": "dry_run_only",
+  "stages": [
+    {"traffic_percent": 5, "health_gate": {"error_rate": "within_slo", "latency": "within_slo", "tenant_isolation": "pass", "cost_guard": "pass"}, "on_failure": "rollback"},
+    {"traffic_percent": 25, "health_gate": {"error_rate": "within_slo", "latency": "within_slo", "tenant_isolation": "pass", "cost_guard": "pass"}, "on_failure": "rollback"},
+    {"traffic_percent": 100, "health_gate": {"error_rate": "within_slo", "latency": "within_slo", "tenant_isolation": "pass", "cost_guard": "pass"}, "on_failure": "rollback"}
+  ],
+  "rollback": {
+    "data_loss_allowed": false,
+    "steps": ["freeze promotion", "route traffic to previous compatible release", "verify receipts, reservations and tenant isolation", "publish incident status"]
+  },
+  "schema_compatibility": {"backward_compatible_required": true, "destructive_migration_during_canary": false},
+  "production_execution": false
+}

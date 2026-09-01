@@ -1,0 +1,57 @@
+﻿{
+    "schema_version":  1,
+    "stage":  6,
+    "generated_at_utc":  "2026-09-01T02:42:56.1983792Z",
+    "stage_status":  "BLOCKED",
+    "non_blocked_work":  "PASS",
+    "ac_086":  {
+                   "status":  "BLOCKED",
+                   "reason":  "BLOCKED_REAL_END_TO_END_TRACE_AND_PRODUCTION_SCAN"
+               },
+    "ac_087":  {
+                   "status":  "BLOCKED",
+                   "reason":  "BLOCKED_REAL_ALERT_DELIVERY"
+               },
+    "ac_088":  {
+                   "status":  "BLOCKED",
+                   "reason":  "BLOCKED_REAL_WAF_AND_ABUSE_TEST"
+               },
+    "ac_089":  {
+                   "status":  "BLOCKED",
+                   "reason":  "BLOCKED_REAL_PARTICIPANTS_AND_PRODUCTION_ROLLBACK"
+               },
+    "checks":  [
+                   {
+                       "name":  "stage6_static_contract",
+                       "status":  "PASS",
+                       "detail":  "{\"status\":\"PASS\",\"checks\":7,\"alerts\":10,\"files\":13}"
+                   },
+                   {
+                       "name":  "powershell_ast",
+                       "status":  "PASS",
+                       "detail":  "All Stage 6 operations scripts parse successfully."
+                   },
+                   {
+                       "name":  "p1_tabletop_dry_run",
+                       "status":  "PASS",
+                       "detail":  "Dry-run evidence generated; no notification or production action executed."
+                   },
+                   {
+                       "name":  "rollback_dry_run",
+                       "status":  "PASS",
+                       "detail":  "Dry-run evidence generated; production execution is intentionally blocked."
+                   },
+                   {
+                       "name":  "promtool",
+                       "status":  "BLOCKED",
+                       "detail":  "promtool is not installed; repository static semantic checks passed."
+                   },
+                   {
+                       "name":  "otelcol_validate",
+                       "status":  "BLOCKED",
+                       "detail":  "otelcol is not installed; repository static semantic checks passed."
+                   }
+               ],
+    "production_actions_executed":  false,
+    "real_domains_or_credentials_included":  false
+}

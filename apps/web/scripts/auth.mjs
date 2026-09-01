@@ -101,6 +101,79 @@ export class WebSessionStore {
   }
 }
 
+export class ControlWebSessionStore {
+  constructor({ controlURL, internalToken, ttlSeconds = 28_800, fetchImpl = fetch } = {}) {
+    if (!controlURL || !internalToken) throw new Error("control-backed sessions require Control URL and internal token");
+    this.controlURL = String(controlURL).replace(/\/$/, "");
+    this.internalToken = internalToken;
+    this.ttlSeconds = ttlSeconds;
+    this.fetchImpl = fetchImpl;
+  }
+
+  async request(path, input, { missingIsNull = false } = {}) {
+    const response = await this.fetchImpl(`${this.controlURL}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-internal-service-token": this.internalToken },
+      body: JSON.stringify(input),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const text = await response.text();
+    let value = {};
+    try { value = text ? JSON.parse(text) : {}; } catch { value = {}; }
+    if (!response.ok) {
+      if (missingIsNull && [401, 404].includes(response.status)) return null;
+      const error = new Error(value?.error?.message || `session service returned ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return value;
+  }
+
+  async create(identity, controlToken) {
+    const csrfToken = randomBytes(32).toString("base64url");
+    const value = await this.request("/internal/v1/web-sessions", {
+      tenant_id: identity.tenant_id,
+      user_id: identity.user_id,
+      control_token: controlToken,
+      csrf_token: csrfToken,
+      ttl_seconds: this.ttlSeconds,
+    });
+    const expiresAt = Date.parse(value.expires_at);
+    if (!value.session_token || !Number.isFinite(expiresAt)) throw new Error("session service returned an invalid session");
+    return {
+      token: value.session_token,
+      session: {
+        identity: Object.freeze({ ...identity, ...value.identity }),
+        controlToken,
+        csrfToken,
+        expiresAt,
+      },
+    };
+  }
+
+  async read(token, csrfToken) {
+    if (!token || !csrfToken) return null;
+    const value = await this.request("/internal/v1/web-sessions/resolve", {
+      session_token: token,
+      csrf_token: csrfToken,
+    }, { missingIsNull: true });
+    if (!value) return null;
+    const expiresAt = Date.parse(value.expires_at);
+    if (!value.control_token || !Number.isFinite(expiresAt)) return null;
+    return {
+      identity: Object.freeze({ ...value.identity }),
+      controlToken: value.control_token,
+      csrfToken,
+      expiresAt,
+    };
+  }
+
+  async delete(token) {
+    if (!token) return;
+    await this.request("/internal/v1/web-sessions/revoke", { session_token: token }, { missingIsNull: true });
+  }
+}
+
 export function parseCookies(header) {
   const result = new Map();
   for (const part of String(header || "").split(";")) {
@@ -113,6 +186,12 @@ export function parseCookies(header) {
 
 export function sessionCookie(value, { secure = false, maxAge = 28_800 } = {}) {
   const parts = [`tp_session=${encodeURIComponent(value)}`, "Path=/", "HttpOnly", "SameSite=Lax", `Max-Age=${Math.max(0, Math.floor(maxAge))}`];
+  if (secure) parts.push("Secure");
+  return parts.join("; ");
+}
+
+export function csrfCookie(value, { secure = false, maxAge = 28_800 } = {}) {
+  const parts = [`tp_csrf=${encodeURIComponent(value)}`, "Path=/", "SameSite=Strict", `Max-Age=${Math.max(0, Math.floor(maxAge))}`];
   if (secure) parts.push("Secure");
   return parts.join("; ");
 }

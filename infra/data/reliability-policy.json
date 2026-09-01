@@ -1,0 +1,35 @@
+{
+  "schema_version": "stage5-data-reliability-v1",
+  "postgres": {
+    "backup_format": "custom",
+    "backup_hash": "SHA256",
+    "restore_target": "generated_isolated_database",
+    "rpo_target_seconds": 900,
+    "rto_target_seconds": 3600,
+    "migration_lock": {
+      "type": "postgres_advisory_session_lock",
+      "lock_id": 844705082
+    },
+    "pool": {
+      "max_connections": 200,
+      "application_max_connections_per_replica": 20,
+      "minimum_data_plane_replicas": 3,
+      "reserved_connections": 40,
+      "statement_timeout_ms": 30000,
+      "idle_in_transaction_session_timeout_ms": 30000,
+      "lock_timeout_ms": 5000
+    }
+  },
+  "redis": {
+    "appendonly": "yes",
+    "appendfsync": "everysec",
+    "snapshot_policy": "60 1",
+    "automatic_failover_required": true,
+    "free_only_failure_mode": "fail_closed_before_route_or_dispatch"
+  },
+  "evidence": {
+    "allow_secret_values": false,
+    "allow_production_operations": false,
+    "allow_volume_deletion": false
+  }
+}

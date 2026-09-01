@@ -1,0 +1,69 @@
+groups:
+  - name: passport-slo
+    interval: 30s
+    rules:
+      - alert: PassportHighErrorRate
+        expr: sum(rate(passport_http_requests_total{status_class="5xx"}[5m])) / clamp_min(sum(rate(passport_http_requests_total[5m])), 1) > 0.01
+        for: 5m
+        labels: { severity: page, owner: platform, slo: passport-availability }
+        annotations:
+          summary: Passport-owned error rate is elevated
+          impact: Requests may fail before or after Provider dispatch
+          runbook: observability/runbooks/INCIDENT_RESPONSE.md
+      - alert: PassportGatewayLatencyHigh
+        expr: histogram_quantile(0.95, sum by (le) (rate(passport_gateway_overhead_seconds_bucket[5m]))) > 0.075
+        for: 10m
+        labels: { severity: ticket, owner: platform, slo: gateway-overhead }
+        annotations:
+          summary: Gateway overhead exceeds the Beta objective
+          impact: All accepted requests may be delayed
+          runbook: observability/runbooks/INCIDENT_RESPONSE.md
+      - alert: PassportProviderFailureRateHigh
+        expr: sum by (provider) (rate(passport_provider_attempts_total{outcome="failure"}[5m])) / clamp_min(sum by (provider) (rate(passport_provider_attempts_total[5m])), 1) > 0.10
+        for: 5m
+        labels: { severity: ticket, owner: routing, slo: provider-availability }
+        annotations:
+          summary: External Provider failure rate is elevated
+          impact: Routes using the affected Provider may degrade
+          runbook: observability/runbooks/INCIDENT_RESPONSE.md
+  - name: passport-dependencies
+    interval: 30s
+    rules:
+      - alert: PassportRedisErrors
+        expr: sum(rate(passport_redis_operations_total{outcome="error"}[5m])) > 0
+        for: 5m
+        labels: { severity: page, owner: data, slo: passport-availability }
+        annotations: { summary: Redis operations are failing, impact: Sessions or admission may fail closed, runbook: observability/runbooks/INCIDENT_RESPONSE.md }
+      - alert: PassportDatabasePoolSaturated
+        expr: passport_db_pool_connections{state="in_use"} / clamp_min(passport_db_pool_connections{state="max"}, 1) > 0.90
+        for: 5m
+        labels: { severity: page, owner: data, slo: passport-availability }
+        annotations: { summary: PostgreSQL pool is saturated, impact: Control and receipt writes may stall, runbook: observability/runbooks/INCIDENT_RESPONSE.md }
+      - alert: PassportQueueBacklog
+        expr: max(passport_queue_depth) > 100
+        for: 5m
+        labels: { severity: ticket, owner: platform, slo: gateway-overhead }
+        annotations: { summary: A bounded queue remains backlogged, impact: Admission latency or rejection may rise, runbook: observability/runbooks/INCIDENT_RESPONSE.md }
+  - name: passport-safety
+    interval: 15s
+    rules:
+      - alert: PassportQuotaMismatch
+        expr: increase(passport_quota_mismatch_total[5m]) > 0
+        for: 0m
+        labels: { severity: page, owner: ledger, slo: reservation-safety }
+        annotations: { summary: Quota settlement mismatch detected, impact: Accounting integrity is at risk, runbook: observability/runbooks/EVIDENCE_PRESERVATION.md }
+      - alert: PassportCredentialDecryptFailure
+        expr: increase(passport_credential_decrypt_failures_total[5m]) > 0
+        for: 0m
+        labels: { severity: page, owner: security, slo: credential-safety }
+        annotations: { summary: Credential decryption failed, impact: Provider connections may be unavailable or under attack, runbook: observability/runbooks/INCIDENT_RESPONSE.md }
+      - alert: PassportSecurityIsolationEvent
+        expr: increase(passport_security_events_total{event_class=~"cross_tenant|credential_replay|post_lock_route_switch"}[5m]) > 0
+        for: 0m
+        labels: { severity: page, owner: security, slo: tenant-isolation }
+        annotations: { summary: A tenant isolation security event occurred, impact: Confidentiality or routing integrity may be at risk, runbook: observability/runbooks/EVIDENCE_PRESERVATION.md }
+      - alert: PassportTelemetryExposure
+        expr: increase(passport_telemetry_redaction_failures_total[5m]) > 0
+        for: 0m
+        labels: { severity: page, owner: security, slo: telemetry-safety }
+        annotations: { summary: Prohibited telemetry content was detected, impact: Secrets or customer content may require quarantine, runbook: observability/runbooks/EVIDENCE_PRESERVATION.md }

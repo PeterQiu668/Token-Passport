@@ -122,6 +122,8 @@ const web = spawn(process.execPath, ["scripts/server.mjs"], {
     PORT: String(webPort),
     PASSPORT_ENV: "development",
     PASSPORT_WEB_DEV_BRIDGE_ENABLED: "true",
+    PASSPORT_WEB_SESSION_BACKEND: "memory",
+    PASSPORT_WEB_ALLOW_MEMORY_SESSIONS: "true",
     PASSPORT_WEB_SESSION_TTL_SECONDS: "2",
     PASSPORT_WEB_AUTH_USERS_B64: Buffer.from(JSON.stringify(users)).toString("base64"),
     TP_INTERNAL_SERVICE_TOKEN: internalToken,

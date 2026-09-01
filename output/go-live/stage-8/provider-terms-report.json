@@ -1,0 +1,119 @@
+{
+  "status": "BLOCKED",
+  "parse_status": "PASS",
+  "field_completeness_status": "BLOCKED",
+  "numeric_claim_binding_status": "PASS",
+  "legal_authorization_status": "BLOCKED",
+  "registry_sha256": "add16adf855c4b0ff4faa1545575f30afe432b7ac621cd87464f9ef2b0cbd4a5",
+  "providers_total": 15,
+  "providers_in_review_scope": 14,
+  "explicit_live_providers": 0,
+  "incomplete_provider_count": 14,
+  "findings": [
+    {
+      "provider_id": "cloudflare_workers_ai",
+      "missing": [
+        "training",
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "groq",
+      "missing": [
+        "commercial",
+        "training",
+        "data_residency",
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "google_gemini",
+      "missing": [
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "openrouter",
+      "missing": [
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "cerebras",
+      "missing": [
+        "commercial",
+        "training",
+        "data_residency",
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "huggingface_inference",
+      "missing": [
+        "commercial",
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "vercel_ai_gateway",
+      "missing": [
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "mistral",
+      "missing": [
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "openai",
+      "missing": [
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "anthropic",
+      "missing": [
+        "training",
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "alibaba_bailian",
+      "missing": [
+        "training",
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "zhipu_bigmodel",
+      "missing": [
+        "commercial",
+        "training",
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "siliconflow",
+      "missing": [
+        "commercial",
+        "training",
+        "evidence_hash"
+      ]
+    },
+    {
+      "provider_id": "b_ai",
+      "missing": [
+        "commercial",
+        "training",
+        "data_residency",
+        "evidence_hash"
+      ]
+    }
+  ],
+  "numeric_claim_findings": [],
+  "unauthorized_live_provider_count": 0,
+  "numeric_values_are_registry_assertions_only": true,
+  "reason": "REAL_PROVIDER_AUTHORIZATION_AND_EXPLICIT_LIVE_SCOPE_NOT_VERIFIED"
+}

@@ -42,15 +42,7 @@ func buildUpstreamRequest(ctx context.Context, target ResolvedTarget, payload op
 }
 
 func providerStatusError(requestID string, response *http.Response) *canonical.PassportError {
-	retryAfter := parseRetryAfter(response.Header.Get("Retry-After"))
-	switch response.StatusCode {
-	case http.StatusUnauthorized, http.StatusForbidden:
-		return passportError(canonical.ErrProviderAuthFailed, requestID, false, 0, "provider authentication failed")
-	case http.StatusTooManyRequests:
-		return passportError(canonical.ErrProviderRateLimited, requestID, true, retryAfter, "provider rate limit reached")
-	default:
-		return passportError(canonical.ErrProviderUnavailable, requestID, response.StatusCode >= 500, retryAfter, "provider request failed")
-	}
+	return providerStatusErrorWithBody(requestID, response, nil, adapterOpenAICompatible)
 }
 
 func providerNetworkError(requestID string, err error) *canonical.PassportError {
@@ -98,12 +90,29 @@ func eventsFromResponse(requestID string, response openAIResponse) []canonical.E
 			sequence += 2
 		}
 	}
-	usage := canonical.Usage{InputTokens: response.Usage.PromptTokens, OutputTokens: response.Usage.CompletionTokens, CacheReadTokens: response.Usage.CachedTokens, Confidence: "provider_reported"}
+	usage := canonicalUsageFromOpenAI(response.Usage)
 	events = append(events,
 		canonical.Event{RequestID: requestID, Sequence: sequence, Type: "usage.completed", CreatedAt: time.Now().UTC(), Usage: &usage},
 		canonical.Event{RequestID: requestID, Sequence: sequence + 1, Type: "response.completed", CreatedAt: time.Now().UTC()},
 	)
 	return events
+}
+
+func canonicalUsageFromOpenAI(usage *openAIUsage) canonical.Usage {
+	if usage == nil {
+		return canonical.Usage{Confidence: "unknown"}
+	}
+	cached := usage.CachedTokens
+	if usage.PromptCacheHitTokens > cached {
+		cached = usage.PromptCacheHitTokens
+	}
+	if usage.PromptTokensDetails != nil && usage.PromptTokensDetails.CachedTokens > cached {
+		cached = usage.PromptTokensDetails.CachedTokens
+	}
+	return canonical.Usage{
+		InputTokens: usage.PromptTokens, OutputTokens: usage.CompletionTokens,
+		CacheReadTokens: cached, Confidence: "provider_reported",
+	}
 }
 
 type streamEmitter func(canonical.Event) error
@@ -197,7 +206,7 @@ func consumeOpenAIStream(requestID string, body io.Reader, emit streamEmitter) *
 			}
 		}
 		if chunk.Usage != nil {
-			usage := canonical.Usage{InputTokens: chunk.Usage.PromptTokens, OutputTokens: chunk.Usage.CompletionTokens, CacheReadTokens: chunk.Usage.CachedTokens, Confidence: "provider_reported"}
+			usage := canonicalUsageFromOpenAI(chunk.Usage)
 			if err := emit(canonical.Event{RequestID: requestID, Sequence: sequence, Type: "usage.completed", CreatedAt: time.Now().UTC(), Usage: &usage}); err != nil {
 				return passportError(canonical.ErrStreamInterrupted, requestID, false, 0, "client stream closed")
 			}

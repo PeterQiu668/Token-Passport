@@ -1,0 +1,70 @@
+apiVersion: passport.workbuddy/v1alpha1
+kind: EdgeSecurityPolicyTemplate
+metadata:
+  name: passport-public-edge
+spec:
+  mode: audit-before-enforce
+  originAccess:
+    directPublicOrigin: false
+    requireAuthenticatedEdgeToOrigin: true
+  managedRules:
+    owaspCoreRuleSet: true
+    knownBadInputs: true
+    botManagement: true
+    ipReputation: true
+  requestLimits:
+    maxBodyBytes: 2097152
+    maxHeaderBytes: 32768
+    requestTimeoutSeconds: 30
+  rules:
+    - id: block-secret-and-vcs-probes
+      priority: 10
+      action: block
+      match:
+        pathRegex: "(?i)(/\\.env($|/)|/\\.git($|/)|/wp-admin($|/)|/phpmyadmin($|/))"
+      responseStatus: 403
+    - id: block-path-traversal
+      priority: 20
+      action: block
+      match:
+        pathRegex: "(?i)(%2e%2e|\\.\\./|%252e%252e)"
+      responseStatus: 403
+    - id: reject-oversized-api-body
+      priority: 30
+      action: block
+      match:
+        pathPrefix: /v1/
+        bodyBytesGreaterThan: 2097152
+      responseStatus: 413
+    - id: auth-brute-force-ip
+      priority: 40
+      action: rate_limit
+      match:
+        pathRegex: "^/(internal/v1/web-sessions|internal/v1/mfa|internal/v1/invitations)"
+        methods: [POST]
+      threshold:
+        requests: 10
+        periodSeconds: 60
+        key: source_ip
+      responseStatus: 429
+    - id: api-edge-rate-limit
+      priority: 50
+      action: rate_limit
+      match:
+        pathPrefix: /v1/
+      threshold:
+        requests: 120
+        periodSeconds: 60
+        key: source_ip
+      responseStatus: 429
+  normalSdkAcceptance:
+    requiredMethods: [POST]
+    requiredContentTypes: [application/json]
+    bypassByUserAgent: false
+    expectedResponseStatuses: [200, 400, 401, 403, 404, 409, 422, 429]
+  logging:
+    includeRuleId: true
+    includeRequestId: true
+    includeBody: false
+    includeQueryString: false
+    redactHeaders: [authorization, cookie, set-cookie, x-api-key]

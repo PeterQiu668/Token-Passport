@@ -1,0 +1,27 @@
+{
+    "schema_version":  "token-passport-go-live-status-v1",
+    "stage":  1,
+    "checked_at":  "2026-09-01T02:43:50.5557021Z",
+    "status":  "BLOCKED",
+    "acceptance":  {
+                       "AC-063":  "PASS",
+                       "AC-064":  "PASS",
+                       "AC-065":  "PASS",
+                       "AC-066":  "PASS",
+                       "AC-067":  "BLOCKED",
+                       "AC-068":  "BLOCKED"
+                   },
+    "passed_evidence":  [
+                            "Container-native Stage 1 acceptance binary returned PASS",
+                            "Tenant isolation, invitation lifecycle, immediate role/disable and append-only audit passed against live PostgreSQL/Redis",
+                            "No repository or env file was mounted into a test container",
+                            "Control API container recreation recovered PostgreSQL, Redis and quota checkpoint state; post-restart smoke succeeded with zero cost"
+                        ],
+    "blockers":  [
+                     "AC-067 still requires multi-replica restart and cross-replica logout proof",
+                     "AC-068 still requires browser/admin MFA E2E and production KMS/mTLS boundary"
+                 ],
+    "control_health":  "PASS",
+    "no_public_saas_claim":  true,
+    "single_replica_restart":  "PASS"
+}

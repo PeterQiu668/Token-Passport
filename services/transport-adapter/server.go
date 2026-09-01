@@ -73,6 +73,12 @@ func (s *Server) handleDispatch(writer http.ResponseWriter, incoming *http.Reque
 		return
 	}
 
+	adapter, err := resolveProviderAdapter(dispatch.Route)
+	if err != nil {
+		writeJSONError(writer, passportError(canonical.ErrUnsupportedFeature, requestID, false, 0, "selected provider adapter is unsupported"), http.StatusBadRequest)
+		return
+	}
+
 	deadline := time.Duration(dispatch.Request.Policy.DeadlineMS) * time.Millisecond
 	ctx, cancel := context.WithTimeout(incoming.Context(), deadline)
 	defer cancel()
@@ -92,41 +98,29 @@ func (s *Server) handleDispatch(writer http.ResponseWriter, incoming *http.Reque
 		return
 	}
 
-	providerPayload, err := mapCanonicalRequest(dispatch.Request, dispatch.Route.Model)
+	scenario := s.testScenario(incoming.Header.Get(testScenarioHeader), target)
+	execution, err := s.executeProvider(ctx, adapter, dispatch, target, credential.Credential, scenario)
 	if err != nil {
 		writeJSONError(writer, passportError(canonical.ErrUnsupportedFeature, requestID, false, 0, "selected transport cannot represent the request without loss"), http.StatusBadRequest)
 		return
 	}
-	scenario := s.testScenario(incoming.Header.Get(testScenarioHeader), target)
-	upstreamRequest, err := buildUpstreamRequest(ctx, target, providerPayload, credential.Credential, requestID, scenario, s.Config.MockScenarioToken)
-	if err != nil {
-		writeJSONError(writer, passportError(canonical.ErrInternal, requestID, false, 0, "provider request preparation failed"), http.StatusInternalServerError)
+	if execution.Error != nil {
+		writeJSONError(writer, execution.Error, statusForProviderError(execution.Error))
 		return
 	}
-	response, err := s.Clients.ClientFor(target).Do(upstreamRequest)
-	if err != nil {
-		providerError := providerNetworkError(requestID, err)
-		writeJSONError(writer, providerError, statusForProviderError(providerError))
-		return
-	}
+	response := execution.Response
 	defer response.Body.Close()
-	if response.StatusCode < 200 || response.StatusCode >= 300 {
-		_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 16<<10))
-		providerError := providerStatusError(requestID, response)
-		writeJSONError(writer, providerError, statusForProviderError(providerError))
-		return
-	}
 
 	if dispatch.Request.Stream {
-		s.handleStream(writer, requestID, response.Body)
+		s.handleStream(writer, requestID, response.Body, adapter, execution.Metadata)
 		return
 	}
-	var providerResponse openAIResponse
-	if err := json.NewDecoder(io.LimitReader(response.Body, 4<<20)).Decode(&providerResponse); err != nil {
-		writeJSONError(writer, passportError(canonical.ErrProviderUnavailable, requestID, true, 0, "provider response was invalid"), http.StatusServiceUnavailable)
+	events, err := adapter.DecodeResponse(requestID, response.Body)
+	if err != nil {
+		writeJSONError(writer, passportError(canonical.ErrProviderUnavailable, requestID, false, 0, "provider response was invalid"), http.StatusServiceUnavailable)
 		return
 	}
-	writeJSON(writer, DispatchResponse{Events: eventsFromResponse(requestID, providerResponse)}, http.StatusOK)
+	writeJSON(writer, DispatchResponse{Events: events, Provider: execution.Metadata}, http.StatusOK)
 }
 
 func validateDispatch(dispatch DispatchRequest) error {
@@ -167,7 +161,7 @@ func (s *Server) testScenario(value string, target ResolvedTarget) string {
 	}
 }
 
-func (s *Server) handleStream(writer http.ResponseWriter, requestID string, body io.Reader) {
+func (s *Server) handleStream(writer http.ResponseWriter, requestID string, body io.Reader, adapter providerAdapter, metadata ProviderMetadata) {
 	flusher, ok := writer.(http.Flusher)
 	if !ok {
 		writeJSONError(writer, passportError(canonical.ErrInternal, requestID, false, 0, "streaming is unavailable"), http.StatusInternalServerError)
@@ -176,6 +170,7 @@ func (s *Server) handleStream(writer http.ResponseWriter, requestID string, body
 	writer.Header().Set("Content-Type", "text/event-stream")
 	writer.Header().Set("Cache-Control", "no-cache, no-store")
 	writer.Header().Set("X-Accel-Buffering", "no")
+	setProviderMetadataHeaders(writer, metadata)
 	writer.WriteHeader(http.StatusOK)
 	emit := func(event canonical.Event) error {
 		encoded, err := json.Marshal(event)
@@ -188,7 +183,7 @@ func (s *Server) handleStream(writer http.ResponseWriter, requestID string, body
 		flusher.Flush()
 		return nil
 	}
-	streamError := consumeOpenAIStream(requestID, body, emit)
+	streamError := adapter.ConsumeStream(requestID, body, emit)
 	if streamError != nil {
 		s.Logger.Warn("dispatch stream ended", "request_id", requestID, "error_code", streamError.Code)
 		return

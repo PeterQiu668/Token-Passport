@@ -37,13 +37,12 @@ const roleLabels = {
 
 const roleViews = {
   owner: views.map(([id]) => id),
-  admin: ["overview", "sources", "scenarios", "gateway", "routing", "playground", "receipts", "team", "channels", "operations", "security", "compliance"],
+  admin: ["overview", "sources", "scenarios", "gateway", "routing", "playground", "receipts", "team", "tenants", "channels", "operations", "security", "compliance"],
   member: ["overview", "sources", "scenarios", "gateway", "routing", "playground", "receipts", "team"],
   platform_ops: ["tenants", "channels", "operations", "security", "scout", "compliance"],
 };
 
 const adminViewResources = {
-  tenants: ["tenants"],
   channels: ["providers", "channels"],
   operations: ["operations"],
   security: ["security"],
@@ -74,7 +73,12 @@ const state = {
   routeEvaluation: null,
   routeState: "idle",
   routeError: "",
-  teamMembers: [],
+  tenantUI: {
+    tenants: { status: "idle", data: [], error: "" },
+    members: { status: "idle", data: [], error: "", tenantId: "" },
+    invitations: { status: "idle", data: [], error: "", tenantId: "" },
+    selectedTenantId: "", dialog: null, busy: "", actionError: "", notice: "", invitationSecret: "",
+  },
   copilotMessages: [{ role: "assistant", text: "你好，我是平台助手。你可以直接问我怎么选模型、接入 BYOK、解释路由或查看回执。" }],
   copilotAction: null,
   copilotProposal: null,
@@ -88,6 +92,50 @@ const el = (id) => document.getElementById(id);
 const badge = (text, tone = "green") => `<span class="badge ${tone}">${text}</span>`;
 const panel = (title, body, action = "") => `<section class="panel"><header><h2>${title}</h2>${action}</header><div class="panel-body">${body}</div></section>`;
 const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+
+function responseItems(payload, key) {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.[key])) return payload[key];
+  return [];
+}
+
+function currentTenantId() {
+  return state.tenantUI.selectedTenantId || state.auth.identity?.tenant_id || "";
+}
+
+function canManageMembers() {
+  return state.role === "owner" || state.role === "admin";
+}
+
+function mfaState() {
+  const identity = state.auth.identity || {};
+  const privileged = ["owner", "admin", "platform_ops"].includes(state.role);
+  const raw = identity.mfa_status || (identity.mfa_verified === true ? "verified" : identity.mfa_enrolled === false ? "not_enrolled" : "unknown");
+  return { required: privileged || identity.mfa_required === true, verified: raw === "verified" || raw === "recent", status: raw };
+}
+
+function mfaLabel(value) {
+  const labels = { verified: "MFA 已验证", recent: "MFA 已验证", enrolled: "MFA 已绑定", not_enrolled: "MFA 未绑定", required: "MFA 待验证", unknown: "MFA 状态待返回" };
+  return labels[value] || labels.unknown;
+}
+
+function identityStatusBadge(value) {
+  const tones = { active: "green", accepted: "green", pending: "blue", invited: "blue", disabled: "orange", revoked: "gray", expired: "gray", removed: "red" };
+  return badge(escapeHTML(value || "unknown"), tones[value] || "gray");
+}
+
+function sensitiveActionsAllowed() {
+  const mfa = mfaState();
+  return !mfa.required || mfa.verified;
+}
+
+function requireSensitiveAccess() {
+  if (sensitiveActionsAllowed()) return true;
+  state.tenantUI.actionError = "当前角色必须完成 MFA 并由服务端返回已验证状态，才能执行敏感操作。";
+  render();
+  return false;
+}
 
 class APIError extends Error {
   constructor(status, message) {
@@ -126,6 +174,7 @@ function navigate(view) {
   state.view = view;
   render();
   void loadAdminView(view);
+  void loadIdentityView(view);
 }
 
 function copilotOnboarding() {
@@ -222,7 +271,7 @@ function overview() {
     ${stat("开发闭环", online ? "在线" : "未验证", online ? "Gateway 与 Control 可达" : "不伪造 live 成功")}
   </div><div class="grid2">
     ${panel("开始使用", state.connections.length === 0 ? `<div class="empty-state"><b>还没有可用连接</b><p>添加本人或组织授权的 API Key，系统才会生成属于你的候选路线。</p><button data-view="sources">添加第一个 BYOK 连接</button></div>` : state.receipts.length === 0 ? `<div class="empty-state"><b>连接已就绪，尚无调用回执</b><p>前往测试台生成一次真实请求，随后可核对费用、回退链和路由原因。</p><button data-view="playground">运行第一次调用</button></div>` : `<div class="evidence-list"><div><span>最近回执</span><b>${escapeHTML(state.receipts[0]?.request_id || "-")}</b></div><div><span>最近状态</span><b>${escapeHTML(state.receipts[0]?.status || "-")}</b></div><div><span>反事实成本</span><b>${verifiedSavings}</b></div></div><button data-view="receipts">核对全部回执</button>`) }
-    ${panel("Release 0 成本合同", `<dl><div><dt>最高层级</dt><dd>Tier 0 · 仅免费</dd></div><div><dt>单请求成本上限</dt><dd>¥0.00</dd></div><div><dt>凭证边界</dt><dd>本人 BYOK / 组织授权</dd></div><div><dt>额度快照</dt><dd>${state.connections.length ? "等待 Provider 实测" : "暂无数据"}</dd></div><div><dt>团队成员</dt><dd>${state.teamMembers.length ? state.teamMembers.length : "暂无数据"}</dd></div></dl><button class="wide locked" data-locked="付费层级">付费回退未启用</button><div class="boundary">个人订阅池化、批量注册、公共转售永久不在本版本范围内。</div>`)}</div>`;
+    ${panel("Release 0 成本合同", `<dl><div><dt>最高层级</dt><dd>Tier 0 · 仅免费</dd></div><div><dt>单请求成本上限</dt><dd>¥0.00</dd></div><div><dt>凭证边界</dt><dd>本人 BYOK / 组织授权</dd></div><div><dt>额度快照</dt><dd>${state.connections.length ? "等待 Provider 实测" : "暂无数据"}</dd></div><div><dt>团队成员</dt><dd>${state.tenantUI.members.status === "success" ? state.tenantUI.members.data.length : "未读取"}</dd></div></dl><button class="wide locked" data-locked="付费层级">付费回退未启用</button><div class="boundary">个人订阅池化、批量注册、公共转售永久不在本版本范围内。</div>`)}</div>`;
 }
 function catalogMatches(item, filter) {
   if (filter === "all") return true;
@@ -308,16 +357,47 @@ function wallet() {
 }
 
 function team() {
-  const members = state.teamMembers.map((member) => `<div class="member"><b>${escapeHTML(member.name || member.id)}</b><span>${escapeHTML(member.role || "member")}</span>${badge(escapeHTML(member.credential_ownership || "member_owned"))}</div>`).join("");
-  return `${panel("私有小团队", members || `<div class="empty-state"><b>暂无团队成员数据</b><p>Release 0 尚未提供成员目录读取接口，页面不会用静态姓名补位。</p></div>`)}<div class="boundary"><b>默认不共享个人免费额度。</b> 每次请求重新校验 tenant / user / connection 归属；个人订阅和 personal_only 凭证只服务所有者本人。</div>`;
+  const record = state.tenantUI.members;
+  const invitations = state.tenantUI.invitations;
+  const tenantId = state.auth.identity?.tenant_id || currentTenantId();
+  const members = record.data;
+  const ownerCount = members.filter((item) => item.role === "owner" && !["disabled", "removed"].includes(item.status)).length;
+  const canManage = canManageMembers();
+  const mfa = mfaState();
+  const memberRows = members.map((member) => {
+    const userId = member.user_id || member.id || member.user?.id || "";
+    const name = member.display_name || member.name || member.user?.display_name || member.email || userId;
+    const status = member.status || "active";
+    const isLastOwner = member.role === "owner" && ownerCount <= 1 && !["disabled", "removed"].includes(status);
+    const adminBlocked = state.role === "admin" && member.role === "owner";
+    const canEdit = canManage && !adminBlocked;
+    const memberMFA = member.mfa_status || (member.mfa_required ? "required" : "unknown");
+    return `<tr><td><div class="member-name"><b>${escapeHTML(name)}</b><code>${escapeHTML(userId)}</code></div></td><td>${badge(escapeHTML(roleLabels[member.role] || member.role), member.role === "owner" ? "blue" : "gray")}</td><td>${identityStatusBadge(status)}</td><td>${badge(mfaLabel(memberMFA), memberMFA === "verified" || memberMFA === "recent" ? "green" : member.mfa_required ? "orange" : "gray")}</td><td>${isLastOwner ? badge("最后 Owner · 受保护", "orange") : ""}</td><td><div class="row-actions">${canEdit ? `<button data-member-action="edit" data-user-id="${escapeHTML(userId)}" ${isLastOwner ? "disabled" : ""}>调整</button><button class="danger-button" data-member-action="remove" data-user-id="${escapeHTML(userId)}" ${isLastOwner ? "disabled" : ""}>移除</button>` : `<span class="note">${adminBlocked ? "仅 Owner 可管理" : "只读"}</span>`}</div></td></tr>`;
+  }).join("");
+  const memberBody = record.status === "loading" ? `<div class="empty">正在从成员 API 读取…</div>` : record.status === "error" ? `<div class="result error"><b>成员读取失败</b><span>${escapeHTML(record.error)}</span></div>` : `<div class="table-wrap identity-table"><table><thead><tr><th>成员</th><th>角色</th><th>状态</th><th>MFA</th><th>保护</th><th>操作</th></tr></thead><tbody>${memberRows || `<tr><td colspan="6" class="empty">API 返回空成员集合。创建邀请后，成员接受前不会出现在这里。</td></tr>`}</tbody></table></div>`;
+  const invitationRows = invitations.data.map((invitation) => `<tr><td>${escapeHTML(invitation.email || "-")}</td><td>${badge(escapeHTML(roleLabels[invitation.role] || invitation.role || "member"), "gray")}</td><td>${identityStatusBadge(invitation.status || "pending")}</td><td>${escapeHTML(invitation.expires_at || "未返回")}</td><td>${invitation.status === "pending" ? `<button data-invitation-action="revoke" data-invitation-id="${escapeHTML(invitation.id)}">撤销</button>` : `<span class="note">无可用操作</span>`}</td></tr>`).join("");
+  const invitationSecret = state.tenantUI.invitationSecret ? `<div class="key-box invite-once"><b>邀请凭证仅显示一次</b><code>${escapeHTML(state.tenantUI.invitationSecret)}</code><button id="hideInvitationSecret">我已保存，立即隐藏</button></div>` : "";
+  const invitationBody = invitations.status === "loading" ? `<div class="empty">正在读取邀请…</div>` : invitations.status === "error" ? `<div class="result error"><b>邀请读取失败</b><span>${escapeHTML(invitations.error)}</span></div>` : `<div class="table-wrap identity-table"><table><thead><tr><th>邮箱</th><th>角色</th><th>状态</th><th>过期时间</th><th>操作</th></tr></thead><tbody>${invitationRows || `<tr><td colspan="5" class="empty">暂无待处理邀请，页面没有填充演示账号。</td></tr>`}</tbody></table></div>`;
+  const actions = `<div class="admin-source">${sourceChip(record.status === "success" ? "live" : record.status === "error" ? "error" : record.status === "loading" ? "loading" : "idle")}<button id="refreshTeam">刷新</button>${canManage ? `<button class="primary" id="openInvitation" ${!sensitiveActionsAllowed() ? "disabled" : ""}>创建邀请</button>` : ""}</div>`;
+  return `<div class="identity-summary"><div><span>当前租户</span><b>${escapeHTML(tenantId || "服务端未返回")}</b></div><div><span>我的角色</span><b>${escapeHTML(roleLabels[state.role] || state.role)}</b></div><div><span>身份安全</span>${badge(mfaLabel(mfa.status), mfa.verified ? "green" : mfa.required ? "orange" : "gray")}</div></div>${state.tenantUI.actionError ? `<div class="result error" role="alert">${escapeHTML(state.tenantUI.actionError)}</div>` : ""}${state.tenantUI.notice ? `<div class="result success" role="status">${escapeHTML(state.tenantUI.notice)}</div>` : ""}${panel("团队成员", memberBody, actions)}${canManage ? panel("成员邀请", `${invitationSecret}${invitationBody}`) : `<div class="boundary"><b>成员视图为只读。</b> 邀请、角色、禁用和移除仅由 Owner/Admin 通过服务端授权执行。</div>`}<div class="boundary"><b>最后 Owner 永久受保护。</b> Owner/Admin/Platform Ops 的敏感操作必须先完成 MFA；前端提示不替代服务端 AC-065/068 强制校验。</div>`;
 }
+
 function tenants() {
-  return `${adminPanel("tenants", "租户隔离事实", (items, record) => {
-    const users = items.reduce((sum, item) => sum + Number(item.user_count || 0), 0);
-    const connections = items.reduce((sum, item) => sum + Number(item.connection_count || 0), 0);
-    const rows = items.map((item) => `<tr><td><code>${escapeHTML(item.id)}</code></td><td>${escapeHTML(item.name)}</td><td>${escapeHTML(item.mode)}</td><td>${Number(item.user_count || 0)}</td><td>${Number(item.connection_count || 0)}</td><td>${Number(item.receipt_count || 0)}</td></tr>`).join("");
-    return `<div class="source-meta">Control API · tenant ${escapeHTML(record.tenantId || "-")} · role ${escapeHTML(state.role)}</div><div class="stats compact">${stat("可见租户", String(items.length), "服务端 ABAC 过滤后")}${stat("席位", String(users), "当前租户用户数")}${stat("BYOK 连接", String(connections), "不包含任何共享平台池")}</div><div class="table-wrap"><table><thead><tr><th>ID</th><th>租户</th><th>形态</th><th>席位</th><th>连接</th><th>回执</th></tr></thead><tbody>${rows || `<tr><td colspan="6" class="empty">API 返回空集合。</td></tr>`}</tbody></table></div>`;
-  })}<div class="boundary"><b>Release 0 不开放公共注册。</b> 平台角色也不能绕过 tenant_id；跨租户读取由服务端返回 403。</div>`;
+  const record = state.tenantUI.tenants;
+  const items = record.data;
+  const selectedId = currentTenantId();
+  const selected = items.find((item) => (item.id || item.tenant_id) === selectedId) || null;
+  const canCreate = state.role === "owner" || state.role === "platform_ops";
+  const canEdit = Boolean(selected) && (state.role === "platform_ops" || selectedId === state.auth.identity?.tenant_id && (state.role === "owner" || state.role === "admin"));
+  const mfa = mfaState();
+  const rows = items.map((item) => {
+    const id = item.id || item.tenant_id || "";
+    return `<tr class="${id === selectedId ? "selected-row" : ""}"><td><button class="text-button" data-tenant-select="${escapeHTML(id)}">${escapeHTML(item.name || id)}</button><code>${escapeHTML(id)}</code></td><td>${identityStatusBadge(item.status || "active")}</td><td>${Number(item.member_count ?? item.user_count ?? 0)}</td><td>${escapeHTML(item.domain || item.allowed_domain || "未设置")}</td><td>${Number(item.version || 1)}</td></tr>`;
+  }).join("");
+  const listBody = record.status === "loading" ? `<div class="empty">正在从 /api/tenants 读取…</div>` : record.status === "error" ? `<div class="result error"><b>租户 API 读取失败</b><span>${escapeHTML(record.error)}</span></div>` : `<div class="table-wrap identity-table"><table><thead><tr><th>租户</th><th>状态</th><th>成员</th><th>域名限制</th><th>版本</th></tr></thead><tbody>${rows || `<tr><td colspan="5" class="empty">API 返回空租户集合。没有用 Bootstrap 或静态租户补位。</td></tr>`}</tbody></table></div>`;
+  const listActions = `<div class="admin-source">${sourceChip(record.status === "success" ? "live" : record.status === "error" ? "error" : record.status === "loading" ? "loading" : "idle")}<button id="refreshTenants">刷新</button>${canCreate ? `<button class="primary" id="openTenantCreate" ${!sensitiveActionsAllowed() ? "disabled" : ""}>创建租户</button>` : ""}</div>`;
+  const settings = selected ? `<form id="tenantSettingsForm" class="settings-form"><div class="form-grid"><label>租户名称<input name="name" value="${escapeHTML(selected.name || "")}" maxlength="120" required ${!canEdit ? "disabled" : ""}></label><label>状态<select name="status" ${!canEdit ? "disabled" : ""}><option value="active" ${(selected.status || "active") === "active" ? "selected" : ""}>active</option><option value="disabled" ${selected.status === "disabled" ? "selected" : ""}>disabled</option></select></label><label>允许域名<input name="allowed_domain" value="${escapeHTML(selected.allowed_domain || selected.domain || "")}" placeholder="留空表示不限制" ${!canEdit ? "disabled" : ""}></label><label>版本<input name="version" value="${Number(selected.version || 1)}" readonly></label></div><label>变更原因<textarea name="reason" rows="2" maxlength="300" required ${!canEdit ? "disabled" : ""} placeholder="审计事件将记录原因和前后状态哈希"></textarea></label><div class="button-row"><button class="primary" type="submit" ${!canEdit || !sensitiveActionsAllowed() || state.tenantUI.busy ? "disabled" : ""}>保存设置</button>${selectedId === state.auth.identity?.tenant_id && state.role !== "platform_ops" ? `<button type="button" data-view="team">管理团队成员</button>` : ""}</div></form>` : `<div class="empty-state"><b>尚未选择租户</b><p>从服务端租户列表选择一项后查看设置。</p></div>`;
+  return `${state.tenantUI.actionError ? `<div class="result error" role="alert">${escapeHTML(state.tenantUI.actionError)}</div>` : ""}${state.tenantUI.notice ? `<div class="result success" role="status">${escapeHTML(state.tenantUI.notice)}</div>` : ""}${panel("租户目录", listBody, listActions)}${panel("租户设置", settings)}<div class="boundary"><b>租户数据以 BFF 返回为准。</b> 跨租户枚举、最后 Owner、禁用和审计必须由服务端执行；当前页面不会通过查询参数伪造角色或租户。</div>${mfa.required && !mfa.verified ? `<div class="boundary"><b>MFA 门禁未满足。</b> 可以读取授权范围内的数据，但创建租户、修改设置和成员敏感操作保持禁用。</div>` : ""}`;
 }
 
 function channels() {
@@ -362,6 +442,25 @@ function compliance() {
 
 const renderers = { overview, sources, scenarios, gateway, routing, playground, receipts, wallet, team, tenants, channels, operations, security, scout, compliance };
 
+function identityModal() {
+  const dialog = state.tenantUI.dialog;
+  if (!dialog) return "";
+  let body = "";
+  if (dialog.kind === "invite") {
+    const roles = state.role === "owner" ? ["member", "admin", "owner"] : ["member", "admin"];
+    body = `<form id="invitationForm" class="modal identity-modal"><header><h2>创建成员邀请</h2><button type="button" id="closeIdentityDialog" aria-label="关闭邀请窗口" title="关闭">×</button></header><label>邮箱<input name="email" type="email" autocomplete="off" maxlength="320" required></label><label>角色<select name="role">${roles.map((role) => `<option value="${role}">${escapeHTML(roleLabels[role])}</option>`).join("")}</select></label><label>有效天数<input name="expires_in_days" type="number" min="1" max="30" value="7" required></label><label>邀请原因<textarea name="reason" rows="3" maxlength="300" required></textarea></label><p class="note">邀请必须由服务端生成单次、限时凭证；页面只展示一次返回值，不保存摘要或明文。</p><button class="primary" type="submit" ${state.tenantUI.busy ? "disabled" : ""}>生成邀请</button></form>`;
+  } else if (dialog.kind === "create-tenant") {
+    body = `<form id="createTenantForm" class="modal identity-modal"><header><h2>创建租户</h2><button type="button" id="closeIdentityDialog" aria-label="关闭创建租户窗口" title="关闭">×</button></header><label>租户名称<input name="name" maxlength="120" required></label><label>租户标识<input name="slug" pattern="[a-z0-9][a-z0-9-]{1,62}" placeholder="team-name" required></label><label>允许域名<input name="allowed_domain" placeholder="example.com，可留空"></label><label>创建原因<textarea name="reason" rows="3" maxlength="300" required></textarea></label><button class="primary" type="submit" ${state.tenantUI.busy ? "disabled" : ""}>创建租户</button></form>`;
+  } else if (dialog.kind === "member") {
+    const member = dialog.member;
+    const roles = state.role === "owner" ? ["member", "admin", "owner"] : ["member", "admin"];
+    body = `<form id="memberActionForm" class="modal identity-modal"><header><h2>${dialog.operation === "remove" ? "移除成员" : "调整成员"}</h2><button type="button" id="closeIdentityDialog" aria-label="关闭成员操作窗口" title="关闭">×</button></header><div class="identity-target"><b>${escapeHTML(member.display_name || member.name || member.email || member.user_id)}</b><code>${escapeHTML(member.user_id || member.id)}</code></div>${dialog.operation === "remove" ? `<div class="boundary"><b>移除会立即失效。</b> 服务端必须同步撤销会话、Relay Key、credential grant 和缓存。</div>` : `<label>角色<select name="role">${roles.map((role) => `<option value="${role}" ${member.role === role ? "selected" : ""}>${escapeHTML(roleLabels[role])}</option>`).join("")}</select></label><label>状态<select name="status"><option value="active" ${(member.status || "active") === "active" ? "selected" : ""}>active</option><option value="disabled" ${member.status === "disabled" ? "selected" : ""}>disabled</option></select></label>`}<input type="hidden" name="user_id" value="${escapeHTML(member.user_id || member.id)}"><input type="hidden" name="version" value="${Number(member.version || 1)}"><label>操作原因<textarea name="reason" rows="3" maxlength="300" required></textarea></label>${member.role === "owner" ? `<p class="note">服务端将执行最后 Owner 保护；前端禁用状态不是唯一防线。</p>` : ""}<button class="${dialog.operation === "remove" ? "danger-submit" : "primary"}" type="submit" ${state.tenantUI.busy ? "disabled" : ""}>${dialog.operation === "remove" ? "确认移除" : "保存变更"}</button></form>`;
+  } else if (dialog.kind === "revoke-invitation") {
+    body = `<form id="revokeInvitationForm" class="modal identity-modal"><header><h2>撤销邀请</h2><button type="button" id="closeIdentityDialog" aria-label="关闭撤销邀请窗口" title="关闭">×</button></header><p>撤销后该邀请不能再兑换。</p><input type="hidden" name="invitation_id" value="${escapeHTML(dialog.invitation.id)}"><label>撤销原因<textarea name="reason" rows="3" maxlength="300" required></textarea></label><button class="danger-submit" type="submit" ${state.tenantUI.busy ? "disabled" : ""}>确认撤销</button></form>`;
+  }
+  return `<div class="overlay identity-overlay" role="presentation"><div class="identity-dialog-stack">${state.tenantUI.actionError ? `<div class="result error" role="alert">${escapeHTML(state.tenantUI.actionError)}</div>` : ""}${body}</div></div>`;
+}
+
 function modal() {
   return `<div class="overlay" role="presentation"><form id="connectionForm" class="modal"><header><h2>添加 BYOK 连接</h2><button type="button" id="closeModal" aria-label="关闭 BYOK 连接向导" title="关闭">×</button></header><label>供应商<select name="provider_id"><option value="mock-free">Release 0 Mock Provider</option></select></label><label>连接名称<input name="name" required value="浏览器闭环连接"></label><label>Mock API Key<input name="credential" required type="password" autocomplete="off" placeholder="输入本地测试值，响应不会回显"></label><label>授权范围<select disabled><option>本人持有 member_owned</option></select></label><p class="note">当前运行态仅开放本地 Mock。凭证只发送到本机 Control API，并以 AES-GCM + 归属 AAD 加密；页面和响应不回显明文。本弹窗不接受密码、Cookie、验证码或订阅登录态。</p><button type="submit" class="primary">加密保存并验证</button></form></div>`;
 }
@@ -390,9 +489,9 @@ function render() {
     ? `管理数据按 ${state.role} 服务端会话从 Control API 读取；403 与故障不会由静态样本替代。`
     : "免费路由、凭证归属与调用证据保持可检查，失败时明确降级。";
   const copilotAllowed = state.role !== "platform_ops";
-  const account = `<div class="account"><span><b>${escapeHTML(state.auth.identity.display_name || state.auth.identity.email)}</b><small>${escapeHTML(roleLabels[state.role] || state.role)}</small></span><button id="logout" title="退出登录" aria-label="退出登录">退出</button></div>`;
+  const account = `<div class="account"><span><b>${escapeHTML(state.auth.identity.display_name || state.auth.identity.email)}</b><small>${escapeHTML(roleLabels[state.role] || state.role)}</small></span>${copilotAllowed && !state.copilotOpen ? `<button class="mobile-copilot" id="openCopilotMobile" title="打开 Copilot 平台助手" aria-label="打开 Copilot 平台助手">C</button>` : ""}<button id="logout" title="退出登录" aria-label="退出登录">退出</button></div>`;
   const dataBanner = state.catalogState === "success" ? "" : `<div class="banner"><b>数据尚未就绪</b><span>正在读取服务端目录、连接和回执；不会用演示数字补位。</span></div>`;
-  el("app").innerHTML = `<div class="shell ${copilotAllowed && state.copilotOpen ? "copilot-expanded" : ""}"><aside><div class="brand"><span>P</span><div><b>Token Passport</b><small>Release 0 · 私有 BYOK</small></div></div>${userNav.length ? `<div class="nav-title">用户台</div><nav>${userNav.map(navButton).join("")}</nav>` : ""}${adminNav.length ? `<div class="nav-title">管理后台</div><nav>${adminNav.map(navButton).join("")}</nav>` : ""}<footer>免费优先 · ¥0.00 硬上限<br>钱包 / 平台池 / 转售锁定</footer></aside><main><header class="topbar"><div><b>${current[1]}</b><span class="bridge ${statusTone}">${statusTone === "online" ? "开发桥接在线" : state.bridge.mode === "checking" ? "正在检查桥接" : "桥接未验证"}</span></div>${account}</header>${dataBanner}<div class="content"><div class="page-head"><h1>${current[1]}</h1><p>${pageDescription}</p></div>${renderers[state.view]()}</div></main>${copilotAllowed && state.copilotOpen ? copilot() : ""}</div>${copilotAllowed && state.copilotOpen && window.matchMedia("(max-width: 1280px)").matches ? `<button class="copilot-scrim" id="copilotScrim" aria-label="关闭 Copilot 平台助手"></button>` : ""}${copilotAllowed && !state.copilotOpen ? `<button class="copilot-launcher" id="openCopilot" aria-label="打开 Copilot 平台助手" title="打开 Copilot 平台助手"><span aria-hidden="true">C</span><b>Copilot</b></button>` : ""}${state.modal ? modal() : ""}${state.toast ? `<div class="toast" role="status">${escapeHTML(state.toast)}</div>` : ""}`;
+  el("app").innerHTML = `<div class="shell ${copilotAllowed && state.copilotOpen ? "copilot-expanded" : ""}"><aside><div class="brand"><span>P</span><div><b>Token Passport</b><small>Release 0 · 私有 BYOK</small></div></div>${userNav.length ? `<div class="nav-title">用户台</div><nav>${userNav.map(navButton).join("")}</nav>` : ""}${adminNav.length ? `<div class="nav-title">管理后台</div><nav>${adminNav.map(navButton).join("")}</nav>` : ""}<footer>免费优先 · ¥0.00 硬上限<br>钱包 / 平台池 / 转售锁定</footer></aside><main><header class="topbar"><div><b>${current[1]}</b><span class="bridge ${statusTone}">${statusTone === "online" ? "开发桥接在线" : state.bridge.mode === "checking" ? "正在检查桥接" : "桥接未验证"}</span></div>${account}</header>${dataBanner}<div class="content"><div class="page-head"><h1>${current[1]}</h1><p>${pageDescription}</p></div>${renderers[state.view]()}</div></main>${copilotAllowed && state.copilotOpen ? copilot() : ""}</div>${copilotAllowed && state.copilotOpen && window.matchMedia("(max-width: 1280px)").matches ? `<button class="copilot-scrim" id="copilotScrim" aria-label="关闭 Copilot 平台助手"></button>` : ""}${copilotAllowed && !state.copilotOpen ? `<button class="copilot-launcher" id="openCopilot" aria-label="打开 Copilot 平台助手" title="打开 Copilot 平台助手"><span aria-hidden="true">C</span><b>Copilot</b></button>` : ""}${state.modal ? modal() : ""}${state.tenantUI.dialog ? identityModal() : ""}${state.toast ? `<div class="toast" role="status">${escapeHTML(state.toast)}</div>` : ""}`;
   bind();
 }
 
@@ -445,6 +544,53 @@ async function loadConsoleData() {
   await Promise.all([loadCatalog(true), loadConnections(true), refreshReceipts(true)]);
   render();
 }
+async function loadTenants(force = false) {
+  const record = state.tenantUI.tenants;
+  if (!force && ["loading", "success"].includes(record.status)) return;
+  state.tenantUI.tenants = { status: "loading", data: [], error: "" };
+  render();
+  try {
+    const result = await client.listTenants();
+    const items = responseItems(result, "tenants");
+    state.tenantUI.tenants = { status: "success", data: items, error: "" };
+    const ownTenant = state.auth.identity?.tenant_id || "";
+    if (!state.tenantUI.selectedTenantId) state.tenantUI.selectedTenantId = items.some((item) => (item.id || item.tenant_id) === ownTenant) ? ownTenant : (items[0]?.id || items[0]?.tenant_id || ownTenant);
+  } catch (error) {
+    state.tenantUI.tenants = { status: "error", data: [], error: error.message };
+  }
+  render();
+}
+
+async function loadTenantWorkspace(tenantId, force = false) {
+  if (!tenantId) {
+    state.tenantUI.members = { status: "error", data: [], error: "会话未返回 tenant_id。", tenantId: "" };
+    render();
+    return;
+  }
+  if (!force && state.tenantUI.members.status === "success" && state.tenantUI.members.tenantId === tenantId) return;
+  state.tenantUI.members = { status: "loading", data: [], error: "", tenantId };
+  if (canManageMembers()) state.tenantUI.invitations = { status: "loading", data: [], error: "", tenantId };
+  render();
+  const memberPromise = client.listTenantMembers(tenantId).then((result) => {
+    state.tenantUI.members = { status: "success", data: responseItems(result, "members"), error: "", tenantId };
+  }).catch((error) => {
+    state.tenantUI.members = { status: "error", data: [], error: error.message, tenantId };
+  });
+  const invitationPromise = canManageMembers() ? client.listTenantInvitations(tenantId).then((result) => {
+    state.tenantUI.invitations = { status: "success", data: responseItems(result, "invitations"), error: "", tenantId };
+  }).catch((error) => {
+    state.tenantUI.invitations = { status: "error", data: [], error: error.message, tenantId };
+  }) : Promise.resolve();
+  await Promise.all([memberPromise, invitationPromise]);
+  render();
+}
+
+function loadIdentityView(view, force = false) {
+  if (view === "tenants") return loadTenants(force);
+  if (view === "team") return loadTenantWorkspace(state.auth.identity?.tenant_id || "", force);
+  return Promise.resolve();
+}
+
 async function loadAdminResource(resource, force = false) {
   const key = `${state.role}:${resource}`;
   const current = state.admin[key];
@@ -618,6 +764,116 @@ async function evaluateRoute(scenario = state.selectedScenario) {
   }
   render();
 }
+function closeIdentityDialog() {
+  state.tenantUI.dialog = null;
+  state.tenantUI.actionError = "";
+  render();
+}
+
+function beginIdentityAction(label) {
+  if (!requireSensitiveAccess()) return false;
+  state.tenantUI.busy = label;
+  state.tenantUI.actionError = "";
+  state.tenantUI.notice = "";
+  render();
+  return true;
+}
+
+async function submitInvitation(event) {
+  event.preventDefault();
+  if (!beginIdentityAction("invite")) return;
+  const form = event.target;
+  const tenantId = state.auth.identity?.tenant_id || currentTenantId();
+  try {
+    const result = await client.createTenantInvitation(tenantId, { email: form.elements.email.value.trim(), role: form.elements.role.value, expires_in_days: Number(form.elements.expires_in_days.value), reason: form.elements.reason.value.trim() });
+    state.tenantUI.invitationSecret = result?.invitation_url || result?.token || result?.secret || "";
+    state.tenantUI.dialog = null;
+    state.tenantUI.notice = state.tenantUI.invitationSecret ? "邀请已创建，凭证仅显示一次。" : "邀请已创建；服务端未返回可展示的明文凭证。";
+    await loadTenantWorkspace(tenantId, true);
+  } catch (error) {
+    state.tenantUI.actionError = error.message;
+  } finally {
+    state.tenantUI.busy = "";
+    render();
+  }
+}
+
+async function submitTenantCreate(event) {
+  event.preventDefault();
+  if (!beginIdentityAction("create-tenant")) return;
+  const form = event.target;
+  try {
+    const result = await client.createTenant({ name: form.elements.name.value.trim(), slug: form.elements.slug.value.trim(), allowed_domain: form.elements.allowed_domain.value.trim() || null, reason: form.elements.reason.value.trim() });
+    const tenant = result?.tenant || result?.data || result || {};
+    state.tenantUI.selectedTenantId = tenant.id || tenant.tenant_id || "";
+    state.tenantUI.dialog = null;
+    state.tenantUI.notice = "租户已由服务端创建。";
+    await loadTenants(true);
+  } catch (error) {
+    state.tenantUI.actionError = error.message;
+  } finally {
+    state.tenantUI.busy = "";
+    render();
+  }
+}
+
+async function submitTenantSettings(event) {
+  event.preventDefault();
+  if (!beginIdentityAction("tenant-settings")) return;
+  const form = event.target;
+  const tenantId = currentTenantId();
+  try {
+    await client.updateTenant(tenantId, { name: form.elements.name.value.trim(), status: form.elements.status.value, allowed_domain: form.elements.allowed_domain.value.trim() || null, version: Number(form.elements.version.value), reason: form.elements.reason.value.trim() });
+    state.tenantUI.notice = "租户设置已由服务端保存。";
+    await loadTenants(true);
+  } catch (error) {
+    state.tenantUI.actionError = error.message;
+  } finally {
+    state.tenantUI.busy = "";
+    render();
+  }
+}
+
+async function submitMemberAction(event) {
+  event.preventDefault();
+  if (!beginIdentityAction("member")) return;
+  const form = event.target;
+  const tenantId = state.auth.identity?.tenant_id || currentTenantId();
+  const userId = form.elements.user_id.value;
+  const dialog = state.tenantUI.dialog;
+  try {
+    const common = { reason: form.elements.reason.value.trim(), version: Number(form.elements.version.value) };
+    if (dialog.operation === "remove") await client.removeTenantMember(tenantId, userId, common);
+    else await client.updateTenantMember(tenantId, userId, { ...common, role: form.elements.role.value, status: form.elements.status.value });
+    state.tenantUI.dialog = null;
+    state.tenantUI.notice = dialog.operation === "remove" ? "成员已由服务端移除。" : "成员角色或状态已由服务端更新。";
+    await loadTenantWorkspace(tenantId, true);
+  } catch (error) {
+    state.tenantUI.actionError = error.message;
+  } finally {
+    state.tenantUI.busy = "";
+    render();
+  }
+}
+
+async function submitInvitationRevoke(event) {
+  event.preventDefault();
+  if (!beginIdentityAction("revoke-invitation")) return;
+  const form = event.target;
+  const tenantId = state.auth.identity?.tenant_id || currentTenantId();
+  try {
+    await client.revokeTenantInvitation(tenantId, form.elements.invitation_id.value, { reason: form.elements.reason.value.trim() });
+    state.tenantUI.dialog = null;
+    state.tenantUI.notice = "邀请已由服务端撤销。";
+    await loadTenantWorkspace(tenantId, true);
+  } catch (error) {
+    state.tenantUI.actionError = error.message;
+  } finally {
+    state.tenantUI.busy = "";
+    render();
+  }
+}
+
 function bindCopilot() {
   el("closeCopilot")?.addEventListener("click", () => { state.copilotOpen = false; render(); });
   el("copilotForm")?.addEventListener("submit", submitCopilot);
@@ -631,6 +887,26 @@ function bind() {
   document.querySelectorAll("[data-admin-refresh]").forEach((node) => node.addEventListener("click", () => { void loadAdminResource(node.dataset.adminRefresh, true); }));
   document.querySelectorAll("[data-catalog-filter]").forEach((node) => node.addEventListener("click", () => { state.catalogFilter = node.dataset.catalogFilter; render(); }));
   document.querySelectorAll("[data-scenario]").forEach((node) => node.addEventListener("click", () => { state.selectedScenario = node.dataset.scenario; state.routeEvaluation = null; render(); }));
+  document.querySelectorAll("[data-tenant-select]").forEach((node) => node.addEventListener("click", () => { state.tenantUI.selectedTenantId = node.dataset.tenantSelect; state.tenantUI.actionError = ""; render(); }));
+  document.querySelectorAll("[data-member-action]").forEach((node) => node.addEventListener("click", () => {
+    const member = state.tenantUI.members.data.find((item) => (item.user_id || item.id) === node.dataset.userId);
+    if (member && requireSensitiveAccess()) { state.tenantUI.dialog = { kind: "member", operation: node.dataset.memberAction, member }; render(); }
+  }));
+  document.querySelectorAll("[data-invitation-action]").forEach((node) => node.addEventListener("click", () => {
+    const invitation = state.tenantUI.invitations.data.find((item) => item.id === node.dataset.invitationId);
+    if (invitation && requireSensitiveAccess()) { state.tenantUI.dialog = { kind: "revoke-invitation", invitation }; render(); }
+  }));
+  el("refreshTeam")?.addEventListener("click", () => { void loadTenantWorkspace(state.auth.identity?.tenant_id || "", true); });
+  el("refreshTenants")?.addEventListener("click", () => { void loadTenants(true); });
+  el("openInvitation")?.addEventListener("click", () => { if (requireSensitiveAccess()) { state.tenantUI.dialog = { kind: "invite" }; render(); } });
+  el("openTenantCreate")?.addEventListener("click", () => { if (requireSensitiveAccess()) { state.tenantUI.dialog = { kind: "create-tenant" }; render(); } });
+  el("hideInvitationSecret")?.addEventListener("click", () => { state.tenantUI.invitationSecret = ""; render(); });
+  el("closeIdentityDialog")?.addEventListener("click", closeIdentityDialog);
+  el("invitationForm")?.addEventListener("submit", submitInvitation);
+  el("createTenantForm")?.addEventListener("submit", submitTenantCreate);
+  el("tenantSettingsForm")?.addEventListener("submit", submitTenantSettings);
+  el("memberActionForm")?.addEventListener("submit", submitMemberAction);
+  el("revokeInvitationForm")?.addEventListener("submit", submitInvitationRevoke);
   el("loginForm")?.addEventListener("submit", login);
   el("logout")?.addEventListener("click", logout);
   el("openConnection")?.addEventListener("click", () => { state.modal = true; render(); });
@@ -647,6 +923,7 @@ function bind() {
   el("runProtocol")?.addEventListener("click", runProtocol);
   el("refreshReceipts")?.addEventListener("click", () => { void refreshReceipts(); });
   el("openCopilot")?.addEventListener("click", () => { state.copilotOpen = true; render(); });
+  el("openCopilotMobile")?.addEventListener("click", () => { state.copilotOpen = true; render(); });
   el("copilotScrim")?.addEventListener("click", () => { state.copilotOpen = false; render(); });
   bindCopilot();
 }
@@ -709,6 +986,12 @@ async function logout() {
   state.copilotMessages = [];
   state.copilotProposal = null;
   state.admin = {};
+  state.tenantUI = {
+    tenants: { status: "idle", data: [], error: "" },
+    members: { status: "idle", data: [], error: "", tenantId: "" },
+    invitations: { status: "idle", data: [], error: "", tenantId: "" },
+    selectedTenantId: "", dialog: null, busy: "", actionError: "", notice: "", invitationSecret: "",
+  };
   render();
 }
 

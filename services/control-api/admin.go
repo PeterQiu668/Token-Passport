@@ -102,12 +102,15 @@ func (s *MemoryStore) ListAdminTenants(_ context.Context, actor Actor, tenantID 
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	if s.bootstrap.Tenant.ID != tenantID {
+	tenant, ok := s.tenants[tenantID]
+	if !ok {
 		return []AdminTenant{}, nil
 	}
-	item := AdminTenant{
-		ID: s.bootstrap.Tenant.ID, Name: s.bootstrap.Tenant.Name, Mode: s.bootstrap.Tenant.Mode,
-		UserCount: len(s.bootstrap.Users), CreatedAt: s.bootstrap.Tenant.CreatedAt,
+	item := AdminTenant{ID: tenant.ID, Name: tenant.Name, Mode: tenant.Mode, CreatedAt: tenant.CreatedAt}
+	for _, membership := range s.memberships {
+		if membership.TenantID == tenantID && membership.Status != "removed" {
+			item.UserCount++
+		}
 	}
 	for _, connection := range s.connections {
 		if connection.TenantID == tenantID {

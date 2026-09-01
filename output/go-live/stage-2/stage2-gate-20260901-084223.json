@@ -1,0 +1,83 @@
+﻿{
+    "schema_version":  "token-passport-stage2-gate-v1",
+    "stage":  2,
+    "started_at":  "20260901-084223",
+    "finished_at":  "2026-09-01T00:42:31.1675010Z",
+    "passed":  true,
+    "acceptance":  {
+                       "AC-069":  {
+                                      "passed":  true,
+                                      "evidence":  "real Redis six-scope atomic rate and concurrency competition"
+                                  },
+                       "AC-070":  {
+                                      "passed":  true,
+                                      "evidence":  "strictest policy, HTTP 429, Retry-After, explanation headers"
+                                  },
+                       "AC-071":  {
+                                      "passed":  true,
+                                      "evidence":  "413, bounded leases, SSE cancellation release, Redis fail closed"
+                                  }
+                   },
+    "redis":  {
+                  "image":  "redis:8-alpine",
+                  "version":  "Redis server v=8.10.1 sha=00000000:1 malloc=jemalloc-5.3.0 bits=64 build=102f0f73631d93c4",
+                  "binding":  "127.0.0.1 ephemeral port",
+                  "persisted":  false
+              },
+    "commands":  {
+                     "go_test_exit_code":  0,
+                     "go_vet_exit_code":  0
+                 },
+    "required_tests":  [
+                           {
+                               "name":  "TestStage2SixLayerAtomicRateLimitsIntegration",
+                               "action":  "pass",
+                               "elapsed_seconds":  0.33
+                           },
+                           {
+                               "name":  "TestStage2SixLayerConcurrencyLeaseReleaseIntegration",
+                               "action":  "pass",
+                               "elapsed_seconds":  0.03
+                           },
+                           {
+                               "name":  "TestStage2RedisFailureFailsClosedIntegration",
+                               "action":  "pass",
+                               "elapsed_seconds":  0.05
+                           },
+                           {
+                               "name":  "TestStage2StrictestRuleAnd429Integration",
+                               "action":  "pass",
+                               "elapsed_seconds":  0.03
+                           },
+                           {
+                               "name":  "TestStage2SSEClientCancelReleasesRedisLeasesIntegration",
+                               "action":  "pass",
+                               "elapsed_seconds":  0.03
+                           },
+                           {
+                               "name":  "TestStage2RequestBody413Integration",
+                               "action":  "pass",
+                               "elapsed_seconds":  0
+                           }
+                       ],
+    "security":  {
+                     "sensitive_evidence_matches":  [
+
+                                                    ],
+                     "plaintext_keys_recorded":  false
+                 },
+    "boundary":  {
+                     "stage_7_capacity_claimed":  false,
+                     "excluded":  [
+                                      "4 vCPU / 8 GB curves",
+                                      "500 RPS 10-minute load",
+                                      "1000 SSE 10-minute load",
+                                      "two-hour soak"
+                                  ]
+                 },
+    "artifacts":  {
+                      "go_test":  "go-test-20260901-084223.jsonl",
+                      "go_vet":  "go-vet-20260901-084223.txt"
+                  },
+    "failure":  null
+}

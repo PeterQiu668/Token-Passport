@@ -9,7 +9,7 @@ RUN test -z "$(gofmt -l ./services/mock-provider)" && \
     go test ./services/mock-provider && \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/mock-provider ./services/mock-provider
 
-FROM alpine:3.23
+FROM alpine:3.22@sha256:14358309a308569c32bdc37e2e0e9694be33a9d99e68afb0f5ff33cc1f695dce
 RUN addgroup -S -g 65532 passport && \
     adduser -S -D -H -u 65532 -G passport passport
 COPY --from=build /out/mock-provider /usr/local/bin/mock-provider

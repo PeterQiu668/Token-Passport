@@ -1,0 +1,22 @@
+{
+  "checked_at": "2026-09-01",
+  "status": "BLOCKED",
+  "reason_code": "REAL_PROVIDER_BYOK_NOT_PROVIDED",
+  "claim": "Fixture and contract verification only; no real provider call was made.",
+  "providers": [
+    {
+      "provider": "DeepSeek",
+      "adapter": "openai_compatible",
+      "live_nonstream": "BLOCKED",
+      "live_stream": "BLOCKED",
+      "live_tool_call": "BLOCKED"
+    },
+    {
+      "provider": "Anthropic",
+      "adapter": "anthropic_messages",
+      "live_nonstream": "BLOCKED",
+      "live_stream": "BLOCKED",
+      "live_tool_call": "BLOCKED"
+    }
+  ]
+}

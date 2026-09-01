@@ -14,6 +14,9 @@ func mapCanonicalRequest(request canonical.Request, model string) (openAIRequest
 		Temperature: request.Temperature,
 		MaxTokens:   request.MaxOutputTokens,
 	}
+	if request.Stream {
+		result.StreamOptions = &openAIStreamOptions{IncludeUsage: true}
+	}
 	if request.ResponseFormat != nil {
 		if request.ResponseFormat.Type != "json_schema" || request.ResponseFormat.Name == "" || request.ResponseFormat.Schema == nil {
 			return openAIRequest{}, fmt.Errorf("response_format is unsupported by this transport")
